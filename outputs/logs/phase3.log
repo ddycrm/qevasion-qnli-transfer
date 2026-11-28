@@ -1,0 +1,7 @@
+[21:38:27] tokenized: train=3448 test=308 max_len=512 head=160
+[21:38:45] epoch 1/4 train_loss=1.0043
+[21:39:00] epoch 2/4 train_loss=0.8197
+[21:39:16] epoch 3/4 train_loss=0.6820
+[21:39:31] epoch 4/4 train_loss=0.5865
+[21:39:31] CrossEncoder Acc=0.6039 Macro-F1=0.5426 | Clear Reply=0.4000, Ambivalent=0.7047, Clear Non-Reply=0.5231
+[21:39:31] Phase 3 done in 69.21s

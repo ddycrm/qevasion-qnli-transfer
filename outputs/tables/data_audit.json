@@ -1,0 +1,221 @@
+{
+  "source": {
+    "dataset_name": "ailsntua/QEvasion",
+    "revision": "3afc18f0b582b3cfdb927822cff57ddc6e871f9c",
+    "label_mapping": {
+      "Clear Reply": 0,
+      "Ambivalent": 1,
+      "Clear Non-Reply": 2
+    },
+    "train": {
+      "sample_count": 3448,
+      "missing_samples": 0,
+      "mean_question_length": 84.28161252900232,
+      "median_question_length": 73.5,
+      "mean_answer_length": 1663.320475638051,
+      "median_answer_length": 1155.5,
+      "min_answer_length": 3,
+      "max_answer_length": 12102,
+      "mean_question_words": 14.462006960556845,
+      "mean_answer_words": 293.57221577726216,
+      "pct_answer_over_256_words": 43.648491879350345,
+      "pct_answer_over_512_words": 19.663573085846867,
+      "clarity_counts": {
+        "Clear Reply": 1052,
+        "Ambivalent": 2040,
+        "Clear Non-Reply": 356
+      }
+    },
+    "test": {
+      "sample_count": 308,
+      "missing_samples": 0,
+      "mean_question_length": 88.36688311688312,
+      "median_question_length": 77.5,
+      "mean_answer_length": 1856.2532467532467,
+      "median_answer_length": 1644.5,
+      "min_answer_length": 3,
+      "max_answer_length": 7339,
+      "mean_question_words": 15.25974025974026,
+      "mean_answer_words": 326.3084415584416,
+      "pct_answer_over_256_words": 53.896103896103895,
+      "pct_answer_over_512_words": 20.454545454545457,
+      "clarity_counts": {
+        "Clear Reply": 79,
+        "Ambivalent": 206,
+        "Clear Non-Reply": 23
+      }
+    },
+    "field_audit": {
+      "train": {
+        "question": {
+          "dtype": "str",
+          "missing_or_empty": 0,
+          "missing_rate": 0.0
+        },
+        "interview_answer": {
+          "dtype": "str",
+          "missing_or_empty": 0,
+          "missing_rate": 0.0
+        },
+        "clarity_label": {
+          "dtype": "str",
+          "missing_or_empty": 0,
+          "missing_rate": 0.0
+        },
+        "evasion_label": {
+          "dtype": "str",
+          "missing_or_empty": 0,
+          "missing_rate": 0.0
+        },
+        "president": {
+          "dtype": "str",
+          "missing_or_empty": 0,
+          "missing_rate": 0.0
+        },
+        "title": {
+          "dtype": "str",
+          "missing_or_empty": 0,
+          "missing_rate": 0.0
+        },
+        "date": {
+          "dtype": "str",
+          "missing_or_empty": 0,
+          "missing_rate": 0.0
+        },
+        "url": {
+          "dtype": "str",
+          "missing_or_empty": 0,
+          "missing_rate": 0.0
+        },
+        "annotator1": {
+          "dtype": "str",
+          "missing_or_empty": 3448,
+          "missing_rate": 1.0
+        },
+        "annotator2": {
+          "dtype": "str",
+          "missing_or_empty": 3448,
+          "missing_rate": 1.0
+        },
+        "annotator3": {
+          "dtype": "str",
+          "missing_or_empty": 3448,
+          "missing_rate": 1.0
+        }
+      },
+      "test": {
+        "question": {
+          "dtype": "str",
+          "missing_or_empty": 0,
+          "missing_rate": 0.0
+        },
+        "interview_answer": {
+          "dtype": "str",
+          "missing_or_empty": 0,
+          "missing_rate": 0.0
+        },
+        "clarity_label": {
+          "dtype": "str",
+          "missing_or_empty": 0,
+          "missing_rate": 0.0
+        },
+        "evasion_label": {
+          "dtype": "str",
+          "missing_or_empty": 308,
+          "missing_rate": 1.0
+        },
+        "president": {
+          "dtype": "str",
+          "missing_or_empty": 308,
+          "missing_rate": 1.0
+        },
+        "title": {
+          "dtype": "str",
+          "missing_or_empty": 308,
+          "missing_rate": 1.0
+        },
+        "date": {
+          "dtype": "str",
+          "missing_or_empty": 308,
+          "missing_rate": 1.0
+        },
+        "url": {
+          "dtype": "str",
+          "missing_or_empty": 0,
+          "missing_rate": 0.0
+        },
+        "annotator1": {
+          "dtype": "str",
+          "missing_or_empty": 0,
+          "missing_rate": 0.0
+        },
+        "annotator2": {
+          "dtype": "str",
+          "missing_or_empty": 0,
+          "missing_rate": 0.0
+        },
+        "annotator3": {
+          "dtype": "str",
+          "missing_or_empty": 0,
+          "missing_rate": 0.0
+        }
+      }
+    },
+    "duplicates": {
+      "train_exact_qa_duplicate_rows": 58,
+      "train_in_duplicate_groups": 116,
+      "test_exact_qa_duplicate_rows": 0,
+      "cross_split_exact_qa_overlap": 0
+    },
+    "source_grouping_and_leakage": {
+      "train_unique_presidents": 4,
+      "president_counts_train": {
+        "Donald J. Trump": 1325,
+        "Barack Obama": 1010,
+        "George W. Bush": 714,
+        "Joseph R. Biden": 399
+      },
+      "train_unique_titles": 175,
+      "train_unique_urls": 287,
+      "test_unique_urls": 56,
+      "overlapping_urls_train_test": 39,
+      "test_samples_from_train_interviews": 118,
+      "test_samples_from_train_interviews_pct": 38.31
+    },
+    "evasion_counts_train": {
+      "Explicit": 1052,
+      "Dodging": 706,
+      "Implicit": 488,
+      "General": 386,
+      "Deflection": 381,
+      "Declining to answer": 145,
+      "Claims ignorance": 119,
+      "Clarification": 92,
+      "Partial/half-answer": 79
+    }
+  },
+  "transfer": {
+    "dataset_name": "nyu-mll/glue/qnli",
+    "revision": "bcdcba79d07bc864c1c254ccfcedcce55bcc9a8c",
+    "train": {
+      "sample_count": 20000,
+      "missing_samples": 0,
+      "mean_question_length": 58.1919,
+      "mean_answer_length": 164.9371,
+      "label_counts": {
+        "entailment(0)": 10001,
+        "not_entailment(1)": 9999
+      }
+    },
+    "test": {
+      "sample_count": 5000,
+      "missing_samples": 0,
+      "mean_question_length": 58.7518,
+      "mean_answer_length": 171.3522,
+      "label_counts": {
+        "entailment(0)": 2473,
+        "not_entailment(1)": 2527
+      }
+    }
+  }
+}

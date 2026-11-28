@@ -1,0 +1,65 @@
+{
+  "experiment_name": "QEvasion Clarity Detection & Cross-Domain QNLI Transfer",
+  "seed": 42,
+  "hf_cache_dir": "E:/hf_cache",
+  "source_dataset": {
+    "name": "ailsntua/QEvasion",
+    "revision": "3afc18f0b582b3cfdb927822cff57ddc6e871f9c",
+    "label_to_id": {
+      "Clear Reply": 0,
+      "Ambivalent": 1,
+      "Clear Non-Reply": 2
+    },
+    "template_display_names": {
+      "Clear Reply": "Clear Reply",
+      "Ambivalent": "Ambivalent Reply",
+      "Clear Non-Reply": "Clear Non-Reply"
+    },
+    "evasion_labels": [
+      "Explicit",
+      "Implicit",
+      "Dodging",
+      "General",
+      "Deflection",
+      "Partial/half-answer",
+      "Declining to answer",
+      "Claims ignorance",
+      "Clarification"
+    ]
+  },
+  "tfidf_lr": {
+    "max_features": 30000,
+    "sublinear_tf": true,
+    "min_df": 2,
+    "C": 1.0,
+    "max_iter": 2000,
+    "solver": "lbfgs"
+  },
+  "pretrained_biencoder": {
+    "model_name": "sentence-transformers/all-MiniLM-L6-v2",
+    "max_seq_length": 256,
+    "batch_size": 64,
+    "lr_C": 0.5,
+    "max_iter": 2000
+  },
+  "pretrained_improved_crossencoder": {
+    "model_name": "sentence-transformers/all-MiniLM-L6-v2",
+    "num_windows": 3,
+    "max_window_length": 256,
+    "batch_size": 16,
+    "learning_rate": 3e-5,
+    "weight_decay": 0.01,
+    "epochs": 6,
+    "warmup_ratio": 0.1,
+    "aux_evasion_weight": 0.35,
+    "label_smoothing": 0.05,
+    "num_folds": 5
+  },
+  "transfer_dataset": {
+    "name": "nyu-mll/glue",
+    "subset": "qnli",
+    "revision": "bcdcba79d07bc864c1c254ccfcedcce55bcc9a8c",
+    "train_size": 20000,
+    "test_size": 5000
+  }
+}

@@ -1,0 +1,6 @@
+[21:37:48] torch 2.14.1+cu126, cuda=True, device=NVIDIA GeForce RTX 4060 Laptop GPU
+[21:37:48] [1/2] Loading QEvasion
+[21:37:48] [2/2] Encoding with all-MiniLM-L6-v2 (joint + question/answer-chunk interaction)
+[21:38:05] MiniLM [joint] Acc=0.4740 Macro-F1=0.4033 | Clear Reply=0.3243, Ambivalent=0.5882, Clear Non-Reply=0.2973
+[21:38:05] MiniLM [improved] Acc=0.4773 Macro-F1=0.3877 | Clear Reply=0.3263, Ambivalent=0.6050, Clear Non-Reply=0.2319
+[21:38:05] Phase 2 done in 17.36s

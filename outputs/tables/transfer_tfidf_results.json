@@ -1,0 +1,142 @@
+{
+  "source_binary_baseline": {
+    "accuracy": 0.5746753246753247,
+    "macro_precision": 0.4914810584427946,
+    "macro_recall": 0.49010557735890775,
+    "macro_f1": 0.4875468343176478,
+    "per_class": {
+      "Answered/Entailment": {
+        "support": 79,
+        "precision": 0.24509803921568626,
+        "recall": 0.31645569620253167,
+        "f1": 0.27624309392265195
+      },
+      "Evasive/Not-Entailment": {
+        "support": 229,
+        "precision": 0.7378640776699029,
+        "recall": 0.6637554585152838,
+        "f1": 0.6988505747126437
+      }
+    },
+    "confusion_matrix": [
+      [
+        25,
+        54
+      ],
+      [
+        77,
+        152
+      ]
+    ],
+    "labels": [
+      "Answered/Entailment",
+      "Evasive/Not-Entailment"
+    ]
+  },
+  "qnli_majority": {
+    "accuracy": 0.4946,
+    "macro_precision": 0.2473,
+    "macro_recall": 0.5,
+    "macro_f1": 0.33092466211695437,
+    "per_class": {
+      "Answered/Entailment": {
+        "support": 2473,
+        "precision": 0.4946,
+        "recall": 1.0,
+        "f1": 0.6618493242339087
+      },
+      "Evasive/Not-Entailment": {
+        "support": 2527,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        2473,
+        0
+      ],
+      [
+        2527,
+        0
+      ]
+    ],
+    "labels": [
+      "Answered/Entailment",
+      "Evasive/Not-Entailment"
+    ]
+  },
+  "direct_transfer_tfidf": {
+    "accuracy": 0.5,
+    "macro_precision": 0.4859614004607773,
+    "macro_recall": 0.49553907967825367,
+    "macro_f1": 0.39389637160184365,
+    "per_class": {
+      "Answered/Entailment": {
+        "support": 2473,
+        "precision": 0.4689655172413793,
+        "recall": 0.08249090173877881,
+        "f1": 0.14030261348005502
+      },
+      "Evasive/Not-Entailment": {
+        "support": 2527,
+        "precision": 0.5029572836801752,
+        "recall": 0.9085872576177285,
+        "f1": 0.6474901297236323
+      }
+    },
+    "confusion_matrix": [
+      [
+        204,
+        2269
+      ],
+      [
+        231,
+        2296
+      ]
+    ],
+    "labels": [
+      "Answered/Entailment",
+      "Evasive/Not-Entailment"
+    ]
+  },
+  "adapted_tfidf": {
+    "accuracy": 0.5832,
+    "macro_precision": 0.5838896924479242,
+    "macro_recall": 0.5825162646971143,
+    "macro_f1": 0.5811711259213431,
+    "per_class": {
+      "Answered/Entailment": {
+        "support": 2473,
+        "precision": 0.5892611289582377,
+        "recall": 0.5192074403558431,
+        "f1": 0.5520206362854686
+      },
+      "Evasive/Not-Entailment": {
+        "support": 2527,
+        "precision": 0.5785182559376107,
+        "recall": 0.6458250890383854,
+        "f1": 0.6103216155572176
+      }
+    },
+    "confusion_matrix": [
+      [
+        1284,
+        1189
+      ],
+      [
+        895,
+        1632
+      ]
+    ],
+    "labels": [
+      "Answered/Entailment",
+      "Evasive/Not-Entailment"
+    ]
+  },
+  "vocab_src_size": 30000,
+  "vocab_tgt_size": 30000,
+  "vocab_overlap_count": 9453,
+  "vocab_jaccard": 0.187
+}

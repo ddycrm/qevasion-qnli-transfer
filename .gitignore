@@ -1,0 +1,24 @@
+# Python & IDE
+__pycache__/
+*.py[cod]
+*$py.class
+.idea/
+.vscode/
+.venv/
+venv/
+
+# Local binary caches & temp docs
+outputs/cache/
+outputs/*.docx
+outputs/*.doc
+outputs/*.pdf
+outputs/run1_tables/
+outputs/figures/real_*.png
+configs/*.docx
+configs/*.doc
+build_final_report.py
+scripts/build_final_report.py
+scripts/build_final_project_doc.py
+screenshot_*.py
+screenshot_*.ps1
+table_screenshots/

@@ -1,0 +1,102 @@
+{
+  "device": "cuda",
+  "joint_dim": 384,
+  "improved_dim": 2308,
+  "joint": {
+    "accuracy": 0.474025974025974,
+    "macro_precision": 0.39802312694830944,
+    "macro_recall": 0.4559054809574444,
+    "macro_f1": 0.40328563857975624,
+    "per_class": {
+      "Clear Reply": {
+        "support": 79,
+        "precision": 0.2830188679245283,
+        "recall": 0.379746835443038,
+        "f1": 0.32432432432432434
+      },
+      "Ambivalent": {
+        "support": 206,
+        "precision": 0.695364238410596,
+        "recall": 0.5097087378640777,
+        "f1": 0.5882352941176471
+      },
+      "Clear Non-Reply": {
+        "support": 23,
+        "precision": 0.21568627450980393,
+        "recall": 0.4782608695652174,
+        "f1": 0.2972972972972973
+      }
+    },
+    "confusion_matrix": [
+      [
+        30,
+        39,
+        10
+      ],
+      [
+        71,
+        105,
+        30
+      ],
+      [
+        5,
+        7,
+        11
+      ]
+    ],
+    "labels": [
+      "Clear Reply",
+      "Ambivalent",
+      "Clear Non-Reply"
+    ]
+  },
+  "improved": {
+    "accuracy": 0.4772727272727273,
+    "macro_precision": 0.3894747036123367,
+    "macro_recall": 0.42150099830261833,
+    "macro_f1": 0.3877472880838071,
+    "per_class": {
+      "Clear Reply": {
+        "support": 79,
+        "precision": 0.27927927927927926,
+        "recall": 0.3924050632911392,
+        "f1": 0.3263157894736842
+      },
+      "Ambivalent": {
+        "support": 206,
+        "precision": 0.7152317880794702,
+        "recall": 0.5242718446601942,
+        "f1": 0.6050420168067226
+      },
+      "Clear Non-Reply": {
+        "support": 23,
+        "precision": 0.17391304347826086,
+        "recall": 0.34782608695652173,
+        "f1": 0.2318840579710145
+      }
+    },
+    "confusion_matrix": [
+      [
+        31,
+        36,
+        12
+      ],
+      [
+        72,
+        108,
+        26
+      ],
+      [
+        8,
+        7,
+        8
+      ]
+    ],
+    "labels": [
+      "Clear Reply",
+      "Ambivalent",
+      "Clear Non-Reply"
+    ]
+  },
+  "runtime_seconds": 17.36
+}

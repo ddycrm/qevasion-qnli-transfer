@@ -1,0 +1,269 @@
+{
+  "majority": {
+    "accuracy": 0.6688311688311688,
+    "macro_precision": 0.22294372294372292,
+    "macro_recall": 0.3333333333333333,
+    "macro_f1": 0.26718547341115434,
+    "per_class": {
+      "Clear Reply": {
+        "support": 79,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "Ambivalent": {
+        "support": 206,
+        "precision": 0.6688311688311688,
+        "recall": 1.0,
+        "f1": 0.8015564202334631
+      },
+      "Clear Non-Reply": {
+        "support": 23,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        0,
+        79,
+        0
+      ],
+      [
+        0,
+        206,
+        0
+      ],
+      [
+        0,
+        23,
+        0
+      ]
+    ],
+    "labels": [
+      "Clear Reply",
+      "Ambivalent",
+      "Clear Non-Reply"
+    ]
+  },
+  "tfidf_lr_best": {
+    "accuracy": 0.4967532467532468,
+    "macro_precision": 0.4245251857968621,
+    "macro_recall": 0.4490233376613893,
+    "macro_f1": 0.43102089245117076,
+    "per_class": {
+      "Clear Reply": {
+        "support": 79,
+        "precision": 0.21904761904761905,
+        "recall": 0.2911392405063291,
+        "f1": 0.25
+      },
+      "Ambivalent": {
+        "support": 206,
+        "precision": 0.6878612716763006,
+        "recall": 0.5776699029126213,
+        "f1": 0.6279683377308707
+      },
+      "Clear Non-Reply": {
+        "support": 23,
+        "precision": 0.36666666666666664,
+        "recall": 0.4782608695652174,
+        "f1": 0.41509433962264153
+      }
+    },
+    "confusion_matrix": [
+      [
+        23,
+        48,
+        8
+      ],
+      [
+        76,
+        119,
+        11
+      ],
+      [
+        6,
+        6,
+        11
+      ]
+    ],
+    "labels": [
+      "Clear Reply",
+      "Ambivalent",
+      "Clear Non-Reply"
+    ]
+  },
+  "minilm_frozen_joint": {
+    "accuracy": 0.474025974025974,
+    "macro_precision": 0.39802312694830944,
+    "macro_recall": 0.4559054809574444,
+    "macro_f1": 0.40328563857975624,
+    "per_class": {
+      "Clear Reply": {
+        "support": 79,
+        "precision": 0.2830188679245283,
+        "recall": 0.379746835443038,
+        "f1": 0.32432432432432434
+      },
+      "Ambivalent": {
+        "support": 206,
+        "precision": 0.695364238410596,
+        "recall": 0.5097087378640777,
+        "f1": 0.5882352941176471
+      },
+      "Clear Non-Reply": {
+        "support": 23,
+        "precision": 0.21568627450980393,
+        "recall": 0.4782608695652174,
+        "f1": 0.2972972972972973
+      }
+    },
+    "confusion_matrix": [
+      [
+        30,
+        39,
+        10
+      ],
+      [
+        71,
+        105,
+        30
+      ],
+      [
+        5,
+        7,
+        11
+      ]
+    ],
+    "labels": [
+      "Clear Reply",
+      "Ambivalent",
+      "Clear Non-Reply"
+    ]
+  },
+  "minilm_crossencoder_finetuned": {
+    "accuracy": 0.6038961038961039,
+    "macro_precision": 0.5146794635166728,
+    "macro_recall": 0.6056820428424107,
+    "macro_f1": 0.5425800451707188,
+    "per_class": {
+      "Clear Reply": {
+        "support": 79,
+        "precision": 0.38372093023255816,
+        "recall": 0.4177215189873418,
+        "f1": 0.4
+      },
+      "Ambivalent": {
+        "support": 206,
+        "precision": 0.7555555555555555,
+        "recall": 0.6601941747572816,
+        "f1": 0.7046632124352331
+      },
+      "Clear Non-Reply": {
+        "support": 23,
+        "precision": 0.40476190476190477,
+        "recall": 0.7391304347826086,
+        "f1": 0.5230769230769231
+      }
+    },
+    "confusion_matrix": [
+      [
+        33,
+        41,
+        5
+      ],
+      [
+        50,
+        136,
+        20
+      ],
+      [
+        3,
+        3,
+        17
+      ]
+    ],
+    "labels": [
+      "Clear Reply",
+      "Ambivalent",
+      "Clear Non-Reply"
+    ],
+    "max_len": 512,
+    "head_tokens": 160,
+    "batch_size": 16,
+    "epochs": 4,
+    "learning_rate": 4e-05,
+    "runtime_seconds": 69.21,
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU"
+  },
+  "qnli_direct_transfer": {
+    "accuracy": 0.5,
+    "macro_precision": 0.4859614004607773,
+    "macro_recall": 0.49553907967825367,
+    "macro_f1": 0.39389637160184365,
+    "per_class": {
+      "Answered/Entailment": {
+        "support": 2473,
+        "precision": 0.4689655172413793,
+        "recall": 0.08249090173877881,
+        "f1": 0.14030261348005502
+      },
+      "Evasive/Not-Entailment": {
+        "support": 2527,
+        "precision": 0.5029572836801752,
+        "recall": 0.9085872576177285,
+        "f1": 0.6474901297236323
+      }
+    },
+    "confusion_matrix": [
+      [
+        204,
+        2269
+      ],
+      [
+        231,
+        2296
+      ]
+    ],
+    "labels": [
+      "Answered/Entailment",
+      "Evasive/Not-Entailment"
+    ]
+  },
+  "qnli_adapted_tfidf": {
+    "accuracy": 0.5832,
+    "macro_precision": 0.5838896924479242,
+    "macro_recall": 0.5825162646971143,
+    "macro_f1": 0.5811711259213431,
+    "per_class": {
+      "Answered/Entailment": {
+        "support": 2473,
+        "precision": 0.5892611289582377,
+        "recall": 0.5192074403558431,
+        "f1": 0.5520206362854686
+      },
+      "Evasive/Not-Entailment": {
+        "support": 2527,
+        "precision": 0.5785182559376107,
+        "recall": 0.6458250890383854,
+        "f1": 0.6103216155572176
+      }
+    },
+    "confusion_matrix": [
+      [
+        1284,
+        1189
+      ],
+      [
+        895,
+        1632
+      ]
+    ],
+    "labels": [
+      "Answered/Entailment",
+      "Evasive/Not-Entailment"
+    ]
+  }
+}

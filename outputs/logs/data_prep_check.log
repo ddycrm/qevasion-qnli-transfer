@@ -1,0 +1,7 @@
+PS E:\nlp_lab1_qevasion> python scripts\verify_data_prep.py
+[1] Packages OK | datasets=5.0.1, pandas=3.1.1, sklearn=1.9.1, matplotlib=3.11.2, seaborn=0.13.2, transformers=5.17.0, sentence-transformers=6.1.0
+[2] Loaded ailsntua/QEvasion | revision=3afc18f | date=2026-11-28 | train=3448, test=308
+[3] Retained columns (7): ['question', 'interview_answer', 'clarity_label', 'evasion_label', 'president', 'title', 'date']
+[4] Audit (train) | missing/empty Q=0, A=0 | exact_qa_dups=58 (kept) | answer_chars: min=3, mean=1663.3, max=12102
+    Raw clarity_label names: ['Ambivalent', 'Clear Non-Reply', 'Clear Reply']  (Map: Clear Reply->0, Ambivalent->1, Clear Non-Reply->2)
+[5] Unified sample[0]: {'text_a': 'How would you respond to the accusation that the United States is co...', 'text_b': 'Well, look, first of all, theI am sincere about getting the relation...', 'label': 0, 'group': "Joseph R. Biden | The President's News Conference in Hanoi, Vietnam"}

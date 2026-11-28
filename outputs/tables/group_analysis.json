@@ -1,0 +1,50 @@
+[
+  {
+    "group": "回答长度",
+    "bucket": "≤150词",
+    "n": 93,
+    "tfidf_macro_f1": 0.3745,
+    "ce_macro_f1": 0.5669,
+    "ce_acc": 0.5591
+  },
+  {
+    "group": "回答长度",
+    "bucket": "151-350词",
+    "n": 94,
+    "tfidf_macro_f1": 0.4025,
+    "ce_macro_f1": 0.5663,
+    "ce_acc": 0.617
+  },
+  {
+    "group": "回答长度",
+    "bucket": "351-600词",
+    "n": 79,
+    "tfidf_macro_f1": 0.3418,
+    "ce_macro_f1": 0.3421,
+    "ce_acc": 0.5823
+  },
+  {
+    "group": "回答长度",
+    "bucket": ">600词",
+    "n": 42,
+    "tfidf_macro_f1": 0.2646,
+    "ce_macro_f1": 0.4203,
+    "ce_acc": 0.7143
+  },
+  {
+    "group": "采访来源",
+    "bucket": "采访在训练集出现过",
+    "n": 118,
+    "tfidf_macro_f1": 0.4156,
+    "ce_macro_f1": 0.4494,
+    "ce_acc": 0.5593
+  },
+  {
+    "group": "采访来源",
+    "bucket": "全新采访",
+    "n": 190,
+    "tfidf_macro_f1": 0.4347,
+    "ce_macro_f1": 0.6018,
+    "ce_acc": 0.6316
+  }
+]
