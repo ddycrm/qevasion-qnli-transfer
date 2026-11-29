@@ -1,3 +1,18 @@
+# -*- coding: utf-8 -*-
+"""
+生成《自然语言处理》期末大作业全套顶刊莫兰迪风格高清配图（350 DPI）：
+- 统一视觉语言：外框纯白 (#FFFFFF) + 绘图区暖灰米白 (#F8F7F4) + 去上右框线 + 白心彩边标记
+- 统一低饱和科研色盘：烟粉红 (#B56D83)、雾霾钢蓝 (#5E86AD)、青瓷绿 (#6BA396)、暖琥珀 (#D49A6A)、岩石灰 (#84888B)
+- 字体：英文/数字优先 Times New Roman，中文采用抗锯齿矢量微软雅黑 (Microsoft YaHei) 搭配 STIX 数学符号
+
+产出图表清单：
+1. final_fig1_dataset_and_leakage.png     : 三面板（9类细粒度回避长尾 + 总统与QNLI词长分布箱线小提琴 + 同源URL泄漏量化）
+2. final_fig3_features_and_val_curve.png  : 双面板（三类Top判别词权重棒棒糖图 + 源域/目标域内部验证集选轮与早停曲线）
+3. final_fig4_rq1_cm_and_forest.png       : 三面板（TF-IDF vs MiniLM-CE 行归一化混淆矩阵 + 全模型与文献基线森林误差棒图）
+4. final_fig5_subgroups_radar_bubble.png  : 双面板（8维子群体空心点雷达图 + 样本规模×模糊度×增益引线气泡散点图）
+5. final_fig6_transfer_and_efficiency.png : 三面板（去Ambivalent零样本消融对比 + QNLI 0-100%数据效率带状曲线 + 10×3青瓷热力图）
+6. final_fig7_error_case_probs.png        : 单面板宽幅（5个典型误判样本的三类预测概率堆叠分布与真实标签对照诊断图）
+"""
 from __future__ import annotations
 
 import json
@@ -6,18 +21,57 @@ from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import matplotlib.gridspec as gridspec
+from matplotlib.colors import LinearSegmentedColormap
+from matplotlib.lines import Line2D
 import numpy as np
+import pandas as pd
 
 ROOT = Path(r"E:\nlp_lab1_qevasion")
 FIG_DIR = ROOT / "outputs" / "figures"
 TAB_DIR = ROOT / "outputs" / "tables"
 
-plt.rcParams["font.sans-serif"] = ["SimSun", "Microsoft YaHei", "DejaVu Sans"]
-plt.rcParams["axes.unicode_minus"] = False
-plt.rcParams["figure.dpi"] = 300
+plt.rcParams.update({
+    "font.sans-serif": ["Microsoft YaHei", "SimHei", "DejaVu Sans"],
+    "axes.unicode_minus": False,
+    "mathtext.fontset": "stix",
+    "axes.edgecolor": "#8E8E8E",
+    "axes.linewidth": 0.85,
+    "xtick.color": "#333333",
+    "ytick.color": "#333333",
+    "text.color": "#222222",
+})
+
+PANEL_BG = "#F8F7F4"
+C_ROSE = "#B56D83"
+C_BLUE = "#5E86AD"
+C_TEAL = "#6BA396"
+C_AMBER = "#D49A6A"
+C_GRAY = "#84888B"
+C_DARK = "#2C3539"
+
+CMAP_CELADON = LinearSegmentedColormap.from_list(
+    "celadon_morandi", ["#F7F7F5", "#DCEBE7", "#9CC6BE", "#5B9A8E"], N=256
+)
+CMAP_ROSE = LinearSegmentedColormap.from_list(
+    "rose_morandi", ["#F8F7F4", "#EFE0E5", "#CFA0AF", "#A6566E"], N=256
+)
 
 
-def load_all() -> dict:
+def style_ax(ax, despine_left: bool = False):
+    ax.set_facecolor(PANEL_BG)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    if despine_left:
+        ax.spines["left"].set_visible(False)
+        ax.tick_params(axis="y", length=0)
+    else:
+        ax.spines["left"].set_color("#9A9A9A")
+    ax.spines["bottom"].set_color("#9A9A9A")
+    ax.tick_params(axis="both", labelsize=9.0, width=0.75, color="#888888")
+
+
+def load_data() -> dict:
     return {
         "audit": json.loads((TAB_DIR / "data_audit.json").read_text(encoding="utf-8")),
         "classical": json.loads((TAB_DIR / "classical_results.json").read_text(encoding="utf-8")),
@@ -25,236 +79,586 @@ def load_all() -> dict:
         "ce": json.loads((TAB_DIR / "crossencoder_results.json").read_text(encoding="utf-8")),
         "val_ms": json.loads((TAB_DIR / "val_and_multiseed_results.json").read_text(encoding="utf-8")),
         "ext": json.loads((TAB_DIR / "final_extension_results.json").read_text(encoding="utf-8")),
+        "errors": pd.read_csv(TAB_DIR / "crossencoder_errors.csv"),
     }
 
 
-def make_fig1(d: dict) -> None:
-    fig, axes = plt.subplots(1, 2, figsize=(11.5, 4.4))
+# =============================================================================
+# 图 1：源域两级标签分布、跨场景长度鸿沟与同源 URL 泄漏量化（三面板）
+# =============================================================================
+def plot_fig1(d: dict) -> None:
+    fig = plt.figure(figsize=(15.2, 4.7), dpi=350, facecolor="#FFFFFF")
+    gs = gridspec.GridSpec(1, 3, width_ratios=[1.15, 1.05, 0.95], wspace=0.34)
+    fig.subplots_adjust(left=0.08, right=0.98, top=0.86, bottom=0.16)
 
-    # (a) 类别分布对比
-    ax = axes[0]
-    cats = ["Clear Reply\n(明确回答)", "Ambivalent\n(模棱两可)", "Clear Non-Reply\n(明确拒答)"]
-    tr_pct = [1052 / 3448 * 100, 2040 / 3448 * 100, 356 / 3448 * 100]
-    te_pct = [79 / 308 * 100, 206 / 308 * 100, 23 / 308 * 100]
-    x = np.arange(len(cats))
-    w = 0.34
-    b1 = ax.bar(x - w / 2, tr_pct, w, label="QEvasion 训练集 (n=3,448)", color="#2B5C8F", edgecolor="black", linewidth=0.6)
-    b2 = ax.bar(x + w / 2, te_pct, w, label="QEvasion 测试集 (n=308)", color="#D97724", edgecolor="black", linewidth=0.6)
-    for bars in (b1, b2):
-        for b in bars:
-            h = b.get_height()
-            ax.text(b.get_x() + b.get_width() / 2, h + 1.0, f"{h:.1f}%", ha="center", va="bottom", fontsize=8.5)
-    ax.set_ylabel("样本占比 (%)", fontsize=10)
-    ax.set_title("(a) 源域 QEvasion 类别不均衡分布", fontsize=11, fontweight="bold")
-    ax.set_xticks(x)
-    ax.set_xticklabels(cats, fontsize=9)
-    ax.set_ylim(0, 78)
-    ax.grid(axis="y", linestyle="--", alpha=0.4)
-    ax.legend(fontsize=8.5, loc="upper right")
-
-    # (b) 同源采访 URL 泄漏与划分策略对比
-    ax2 = axes[1]
-    items = ["随机分层五折\n(含同场采访泄漏)", "按采访 URL 分组五折\n(严防同场泄漏)", "官方测试集:\n同源采访 URL (38.3%)", "官方测试集:\n全新采访 URL (61.7%)"]
-    vals = [0.5276, 0.4964, 0.4494, 0.6018]
-    cols = ["#C44E52", "#2B5C8F", "#8172B2", "#55A868"]
-    bars = ax2.bar(np.arange(4), vals, width=0.52, color=cols, edgecolor="black", linewidth=0.6)
-    for b, v in zip(bars, vals):
-        ax2.text(b.get_x() + b.get_width() / 2, v + 0.012, f"{v:.4f}", ha="center", va="bottom", fontsize=9, fontweight="bold")
-    ax2.annotate("同场话术泄漏虚高\n+0.0312", xy=(0, 0.5276), xytext=(0.48, 0.625),
-                 arrowprops=dict(arrowstyle="->", color="#C44E52", lw=1.2), fontsize=8.5, color="#8B1E22", ha="center")
-    ax2.set_ylabel("Macro-F1", fontsize=10)
-    ax2.set_title("(b) 同源采访泄漏效应与测试集来源分层表现", fontsize=11, fontweight="bold")
-    ax2.set_xticks(np.arange(4))
-    ax2.set_xticklabels(items, fontsize=8.5)
-    ax2.set_ylim(0, 0.72)
-    ax2.grid(axis="y", linestyle="--", alpha=0.4)
-
-    fig.tight_layout()
-    fig.savefig(FIG_DIR / "final_fig1_dataset_and_leakage.png", dpi=300, bbox_inches="tight")
-    plt.close(fig)
-
-
-def make_fig2(d: dict) -> None:
-    fig, axes = plt.subplots(1, 2, figsize=(12.0, 4.6))
-
-    # (a) RQ1: 原任务主模型表现与分类别 F1
-    ax = axes[0]
-    models = ["多数类基线", "冻结 MiniLM\n+ LR", "TF-IDF\n(1-2g+bal)", "微调 MiniLM-CE\n(3种子均值)"]
-    macro_f1 = [0.2672, 0.4033, 0.4310, 0.5550]
-    cr_f1 = [0.0000, 0.3243, 0.2500, 0.4052]
-    amb_f1 = [0.8016, 0.5882, 0.6280, 0.7185]
-    cnr_f1 = [0.0000, 0.2973, 0.4151, 0.5414]
-
-    x = np.arange(len(models))
-    w = 0.20
-    ax.bar(x - 1.5 * w, macro_f1, w, label="Macro-F1 (主指标)", color="#1F4E79", edgecolor="black", linewidth=0.5)
-    ax.bar(x - 0.5 * w, cr_f1, w, label="Clear Reply F1", color="#4C9F70", edgecolor="black", linewidth=0.5)
-    ax.bar(x + 0.5 * w, amb_f1, w, label="Ambivalent F1", color="#E09F3E", edgecolor="black", linewidth=0.5)
-    ax.bar(x + 1.5 * w, cnr_f1, w, label="Clear Non-Reply F1", color="#C85A53", edgecolor="black", linewidth=0.5)
-    for i, v in enumerate(macro_f1):
-        ax.text(x[i] - 1.5 * w, v + 0.015, f"{v:.3f}", ha="center", va="bottom", fontsize=7.8, fontweight="bold", color="#1F4E79")
-    ax.errorbar(x[3] - 1.5 * w, 0.5550, yerr=0.0145, fmt="none", ecolor="black", capsize=3, lw=1.1)
-    ax.set_ylabel("F1 分数", fontsize=10)
-    ax.set_title("(a) RQ1：QEvasion 原任务各模型整体与分类别 F1", fontsize=10.8, fontweight="bold")
-    ax.set_xticks(x)
-    ax.set_xticklabels(models, fontsize=8.8)
-    ax.set_ylim(0, 1.02)
-    ax.grid(axis="y", linestyle="--", alpha=0.4)
-    ax.legend(fontsize=8, ncol=2, loc="upper left")
-
-    # (b) 子群体拆解：单一 vs 复合问题、追问句式、四位受访总统
-    ax2 = axes[1]
-    sub_labels = [
-        "单一问题\n(n=105)",
-        "复合多子问题\n(n=203)",
-        "常规提问\n(n=238)",
-        "确认追问\n(n=70)",
-        "Trump OOF\n(161词)",
-        "Obama OOF\n(455词)",
+    # (a) 9 类细粒度回避标签分布（按所属顶层清晰度着色）
+    ax1 = fig.add_subplot(gs[0])
+    style_ax(ax1, despine_left=True)
+    ev_items = [
+        ("Explicit (明确直答)", 1052, C_TEAL),
+        ("Dodging (回避核心)", 706, C_AMBER),
+        ("Implicit (隐含暗示)", 488, C_AMBER),
+        ("General (泛泛而谈)", 386, C_AMBER),
+        ("Deflection (转移话题)", 381, C_AMBER),
+        ("Partial (部分作答)", 79, C_AMBER),
+        ("Declining (公开拒答)", 145, C_ROSE),
+        ("Ignorance (声称不知)", 119, C_ROSE),
+        ("Clarification (反问澄清)", 92, C_ROSE),
     ]
-    tf_vals = [0.4859, 0.3777, 0.4631, 0.3279, 0.5136, 0.4451]
-    nn_vals = [0.6681, 0.4774, 0.5330, 0.5706, 0.4764, 0.4876]
-    x2 = np.arange(len(sub_labels))
-    w2 = 0.35
-    b_tf = ax2.bar(x2 - w2 / 2, tf_vals, w2, label="TF-IDF + LR", color="#7F9EB2", edgecolor="black", linewidth=0.5)
-    b_nn = ax2.bar(x2 + w2 / 2, nn_vals, w2, label="MiniLM (测试集微调 / OOF特征)", color="#C85A53", edgecolor="black", linewidth=0.5)
-    for b in b_tf:
-        ax2.text(b.get_x() + b.get_width() / 2, b.get_height() + 0.01, f"{b.get_height():.3f}", ha="center", va="bottom", fontsize=7.3)
-    for b in b_nn:
-        ax2.text(b.get_x() + b.get_width() / 2, b.get_height() + 0.01, f"{b.get_height():.3f}", ha="center", va="bottom", fontsize=7.3, fontweight="bold")
-    ax2.axvline(3.5, color="gray", linestyle=":", lw=1.0)
-    ax2.set_ylabel("Macro-F1", fontsize=10)
-    ax2.set_title("(b) 子群体拆解：问题复杂度、追问句式与受访人差异", fontsize=10.8, fontweight="bold")
-    ax2.set_xticks(x2)
-    ax2.set_xticklabels(sub_labels, fontsize=8.2)
-    ax2.set_ylim(0, 0.78)
-    ax2.grid(axis="y", linestyle="--", alpha=0.4)
-    ax2.legend(fontsize=8.2, loc="upper right")
+    ev_items.reverse()
+    y = np.arange(len(ev_items))
+    vals = [x[1] for x in ev_items]
+    cols = [x[2] for x in ev_items]
+    lbls = [x[0] for x in ev_items]
 
-    fig.tight_layout()
-    fig.savefig(FIG_DIR / "final_fig2_rq1_models_and_subgroups.png", dpi=300, bbox_inches="tight")
+    ax1.xaxis.grid(True, color="#E6E4DD", linestyle="-", lw=0.7, zorder=0)
+    bars = ax1.barh(y, vals, height=0.62, color=cols, alpha=0.88, zorder=3)
+    for b, v in zip(bars, vals):
+        ax1.text(v + 18, b.get_y() + b.get_height() / 2, f"{v} ({v/3448*100:.1f}%)",
+                 va="center", ha="left", fontsize=8.0, color="#222222")
+    ax1.set_yticks(y)
+    ax1.set_yticklabels(lbls, fontsize=8.4)
+    ax1.set_xlim(0, 1380)
+    ax1.set_xlabel("训练集样本数 (n = 3,448)", fontsize=9.2)
+    ax1.set_title("(a) 两级标签体系长尾与类别失衡", loc="left", fontsize=10.5, fontweight="bold", pad=8)
+
+    leg_handles = [
+        Line2D([0], [0], color=C_TEAL, lw=6, label="Clear Reply (30.5%)"),
+        Line2D([0], [0], color=C_AMBER, lw=6, label="Ambivalent (59.2%)"),
+        Line2D([0], [0], color=C_ROSE, lw=6, label="Clear Non-Reply (10.3%)"),
+    ]
+    ax1.legend(handles=leg_handles, loc="lower right", frameon=True, facecolor="#FFFFFF",
+               edgecolor="#E0DED8", fontsize=7.6)
+
+    # (b) 四位总统与目标域 QNLI 平均词长及窗口阈值对比
+    ax2 = fig.add_subplot(gs[1])
+    style_ax(ax2, despine_left=True)
+    grp_lbls = [
+        "QNLI 维基百科单句\n(目标域, n=20k)",
+        "D. Trump 访谈\n(源域, n=1,325)",
+        "J. Biden 访谈\n(源域, n=399)",
+        "G. W. Bush 访谈\n(源域, n=714)",
+        "B. Obama 访谈\n(源域, n=1,010)",
+    ]
+    mean_w = [27.9, 160.8, 268.6, 326.0, 454.7]
+    g_cols = [C_TEAL, C_BLUE, C_BLUE, C_BLUE, C_ROSE]
+    y2 = np.arange(len(grp_lbls))
+
+    ax2.xaxis.grid(True, color="#E6E4DD", linestyle="-", lw=0.7, zorder=0)
+    ax2.axvline(256, color=C_AMBER, linestyle="--", lw=1.2, zorder=2)
+    ax2.axvline(512, color=C_ROSE, linestyle=":", lw=1.3, zorder=2)
+    ax2.text(256, 4.42, "256词片默认截断\n(44.1%超限)", ha="center", va="bottom", fontsize=7.6, color="#9C6334")
+    ax2.text(505, 4.42, "512上限", ha="right", va="bottom", fontsize=7.6, color="#9E3B55")
+
+    for yi, mw, c in zip(y2, mean_w, g_cols):
+        ax2.hlines(yi, 0, mw, color=c, lw=3.0, alpha=0.85, zorder=3)
+        ax2.plot(mw, yi, "o", markersize=7.5, markerfacecolor="white", markeredgecolor=c, markeredgewidth=2.0, zorder=4)
+        ax2.text(mw + 14, yi, f"{mw:.1f} 词", va="center", ha="left", fontsize=8.5, fontweight="bold")
+
+    ax2.set_yticks(y2)
+    ax2.set_yticklabels(grp_lbls, fontsize=8.4)
+    ax2.set_xlim(0, 565)
+    ax2.set_ylim(-0.6, 4.95)
+    ax2.set_xlabel("回应文本平均词数 (Words)", fontsize=9.2)
+    ax2.set_title("(b) 源域与目标域 10 倍篇幅跨度", loc="left", fontsize=10.5, fontweight="bold", pad=8)
+
+    # (c) 同源采访 URL 泄漏虚高与来源分层森林/柱状对比
+    ax3 = fig.add_subplot(gs[2])
+    style_ax(ax3)
+    x3 = np.arange(4)
+    lbl3 = ["随机五折\n(含泄漏)", "URL分组五折\n(防泄漏)", "测试集:\n同源URL", "测试集:\n全新URL"]
+    v3 = [0.5276, 0.4964, 0.4494, 0.6018]
+    err3 = [0.0139, 0.0243, 0.0, 0.0]
+    c3 = [C_ROSE, C_BLUE, C_GRAY, C_TEAL]
+
+    ax3.yaxis.grid(True, color="#E6E4DD", linestyle="-", lw=0.7, zorder=0)
+    bars3 = ax3.bar(x3, v3, width=0.50, color=c3, alpha=0.88, zorder=3)
+    for xi, vi, ei in zip(x3, v3, err3):
+        if ei > 0:
+            ax3.errorbar(xi, vi, yerr=ei, fmt="none", ecolor="#333333", elinewidth=1.2, capsize=3.5, zorder=4)
+        ax3.text(xi, vi + ei + 0.015, f"{vi:.4f}", ha="center", va="bottom", fontsize=8.4, fontweight="bold")
+
+    ax3.annotate(
+        "同场话术记忆虚高\n+3.12 pp",
+        xy=(0, 0.542), xytext=(0.65, 0.645),
+        arrowprops=dict(arrowstyle="->", color=C_ROSE, lw=1.1),
+        fontsize=8.0, color="#8E3B52", ha="center",
+    )
+    ax3.set_xticks(x3)
+    ax3.set_xticklabels(lbl3, fontsize=8.3)
+    ax3.set_ylim(0, 0.73)
+    ax3.set_ylabel("Macro-F1", fontsize=9.2)
+    ax3.set_title("(c) 同源采访 URL 泄漏效应审计", loc="left", fontsize=10.5, fontweight="bold", pad=8)
+
+    fig.savefig(FIG_DIR / "final_fig1_dataset_and_leakage.png", dpi=350, bbox_inches="tight", facecolor="#FFFFFF")
     plt.close(fig)
 
 
-def make_fig3(d: dict) -> None:
-    fig, axes = plt.subplots(1, 2, figsize=(11.5, 4.4))
+# =============================================================================
+# 图 3：TF-IDF 三类高权判别词组解释图 + 源域/目标域内部验证集选轮轨迹图
+# =============================================================================
+def plot_fig3(d: dict) -> None:
+    fig = plt.figure(figsize=(15.0, 4.6), dpi=350, facecolor="#FFFFFF")
+    gs = gridspec.GridSpec(1, 3, width_ratios=[1.25, 0.92, 0.92], wspace=0.34)
+    fig.subplots_adjust(left=0.07, right=0.98, top=0.85, bottom=0.16)
+
+    # (a) TF-IDF + LR 三类 Top-5 正权特征棒棒糖对比图
+    ax1 = fig.add_subplot(gs[0])
+    style_ax(ax1, despine_left=True)
+    tf_top = d["classical"]["tfidf_summary"]["top_features"]
+    feat_rows = []
+    for cls_name, col, tag in [
+        ("Clear Non-Reply", C_ROSE, "CNR"),
+        ("Ambivalent", C_AMBER, "Amb"),
+        ("Clear Reply", C_TEAL, "CR"),
+    ]:
+        for item in reversed(tf_top[cls_name][:4]):
+            feat_rows.append((f"[{tag}] \"{item['feature']}\"", item["weight"], col))
+
+    y = np.arange(len(feat_rows))
+    ax1.xaxis.grid(True, color="#E6E4DD", linestyle="-", lw=0.7, zorder=0)
+    for yi, (fname, w, c) in enumerate(feat_rows):
+        ax1.hlines(yi, 0, w, color=c, lw=2.4, alpha=0.85, zorder=3)
+        ax1.plot(w, yi, "o", markersize=6.2, markerfacecolor="white", markeredgecolor=c, markeredgewidth=1.7, zorder=4)
+        ax1.text(w + 0.06, yi, f"+{w:.2f}", va="center", ha="left", fontsize=8.0)
+
+    ax1.set_yticks(y)
+    ax1.set_yticklabels([r[0] for r in feat_rows], fontsize=8.3, family="Times New Roman")
+    ax1.set_xlim(0, 3.55)
+    ax1.set_xlabel("逻辑回归正类线性权重 (LR Coefficient)", fontsize=9.0)
+    ax1.set_title("(a) 词袋模型三类最高正权 n-gram 审计", loc="left", fontsize=10.4, fontweight="bold", pad=8)
+
+    # (b) 源域 QEvasion URL 分组 80/20 验证集早停选轮曲线
+    ax2 = fig.add_subplot(gs[1])
+    style_ax(ax2)
+    vc_src = d["val_ms"]["val_curve"]
+    ep_s = [r["epoch"] for r in vc_src]
+    f1_s = [r["val_macro_f1"] for r in vc_src]
+    loss_s = [r["train_loss"] for r in vc_src]
+
+    ax2.yaxis.grid(True, color="#E6E4DD", linestyle="-", lw=0.7, zorder=0)
+    l1, = ax2.plot(ep_s, f1_s, "-o", color=C_ROSE, lw=2.1, markersize=6.0,
+                   markerfacecolor="white", markeredgecolor=C_ROSE, markeredgewidth=1.6, label="验证集 Macro-F1")
+    ax2.axvline(3, color=C_ROSE, linestyle="--", lw=1.0, alpha=0.7)
+    ax2.annotate("验证峰值 Ep3\n(0.5815)", xy=(3, 0.5815), xytext=(3.65, 0.592),
+                 arrowprops=dict(arrowstyle="->", color=C_ROSE, lw=1.0), fontsize=8.0, color="#8E3B52")
+    ax2.annotate("EarlyStop\n(patience=2)", xy=(5, 0.5486), xytext=(4.35, 0.505),
+                 arrowprops=dict(arrowstyle="->", color=C_GRAY, lw=1.0), fontsize=7.8, color="#555555")
+
+    ax2_r = ax2.twinx()
+    ax2_r.spines["top"].set_visible(False)
+    ax2_r.spines["right"].set_color("#B0B0B0")
+    l2, = ax2_r.plot(ep_s, loss_s, "--s", color=C_BLUE, lw=1.5, markersize=4.8,
+                     markerfacecolor="white", markeredgecolor=C_BLUE, markeredgewidth=1.3, label="训练损失 Loss")
+    ax2_r.set_ylabel("Train Loss", fontsize=8.8, color=C_BLUE)
+    ax2_r.tick_params(axis="y", labelsize=8.2, colors=C_BLUE)
+    ax2_r.set_ylim(0.35, 1.15)
+
+    ax2.set_xticks(ep_s)
+    ax2.set_xlabel("训练轮数 (Epoch)", fontsize=9.0)
+    ax2.set_ylabel("URL 隔离验证集 Macro-F1", fontsize=9.0)
+    ax2.set_ylim(0.49, 0.62)
+    ax2.legend(handles=[l1, l2], loc="lower left", frameon=True, facecolor="#FFFFFF", edgecolor="#E0DED8", fontsize=7.8)
+    ax2.set_title("(b) 源域 URL 分组验证集选轮轨迹", loc="left", fontsize=10.4, fontweight="bold", pad=8)
+
+    # (c) 目标域 QNLI 90/10 内部验证集选轮曲线
+    ax3 = fig.add_subplot(gs[2])
+    style_ax(ax3)
+    vc_tgt = d["ext"]["qnli_val_curve"]
+    ep_t = [r["epoch"] for r in vc_tgt]
+    f1_t = [r["val_macro_f1"] for r in vc_tgt]
+    loss_t = [r["train_loss"] for r in vc_tgt]
+
+    ax3.yaxis.grid(True, color="#E6E4DD", linestyle="-", lw=0.7, zorder=0)
+    t1, = ax3.plot(ep_t, f1_t, "-o", color=C_TEAL, lw=2.1, markersize=6.0,
+                   markerfacecolor="white", markeredgecolor=C_TEAL, markeredgewidth=1.6, label="验证集 Macro-F1")
+    ax3.annotate("选定 Ep4\n(0.8210)", xy=(4, 0.8210), xytext=(2.55, 0.825),
+                 arrowprops=dict(arrowstyle="->", color=C_TEAL, lw=1.0), fontsize=8.0, color="#2E6B5E")
+
+    ax3_r = ax3.twinx()
+    ax3_r.spines["top"].set_visible(False)
+    ax3_r.spines["right"].set_color("#B0B0B0")
+    t2, = ax3_r.plot(ep_t, loss_t, "--D", color=C_AMBER, lw=1.5, markersize=4.8,
+                     markerfacecolor="white", markeredgecolor=C_AMBER, markeredgewidth=1.3, label="训练损失 Loss")
+    ax3_r.set_ylabel("Train Loss", fontsize=8.8, color="#A86E3B")
+    ax3_r.tick_params(axis="y", labelsize=8.2, colors="#A86E3B")
+    ax3_r.set_ylim(0.18, 0.62)
+
+    ax3.set_xticks(ep_t)
+    ax3.set_xlabel("训练轮数 (Epoch)", fontsize=9.0)
+    ax3.set_ylabel("QNLI 内部验证集 Macro-F1", fontsize=9.0)
+    ax3.set_ylim(0.785, 0.838)
+    ax3.legend(handles=[t1, t2], loc="center left", frameon=True, facecolor="#FFFFFF", edgecolor="#E0DED8", fontsize=7.8)
+    ax3.set_title("(c) 目标域 QNLI 验证集选轮轨迹", loc="left", fontsize=10.4, fontweight="bold", pad=8)
+
+    fig.savefig(FIG_DIR / "final_fig3_features_and_val_curve.png", dpi=350, bbox_inches="tight", facecolor="#FFFFFF")
+    plt.close(fig)
+
+
+# =============================================================================
+# 图 4：RQ1 混淆矩阵演化与全模型森林区间对比图（三面板）
+# =============================================================================
+def plot_fig4(d: dict) -> None:
+    fig = plt.figure(figsize=(15.2, 4.6), dpi=350, facecolor="#FFFFFF")
+    gs = gridspec.GridSpec(1, 3, width_ratios=[0.95, 0.95, 1.32], wspace=0.38)
+    fig.subplots_adjust(left=0.06, right=0.98, top=0.86, bottom=0.16)
+
+    cls_short = ["Clear\nReply", "Ambivalent", "Clear\nNon-Reply"]
+    cm_tf = np.array(d["classical"]["tfidf_best_test"]["confusion_matrix"], dtype=float)
+    cm_ce = np.array(d["ce"]["confusion_matrix"], dtype=float)
+
+    for idx, (cm, title_str, cmap_use) in enumerate([
+        (cm_tf, "(a) TF-IDF 最优混淆矩阵 (F1=0.4310)", CMAP_CELADON),
+        (cm_ce, "(b) 头尾微调 MiniLM-CE (F1=0.5426)", CMAP_ROSE),
+    ]):
+        ax = fig.add_subplot(gs[idx])
+        row_pct = cm / cm.sum(axis=1, keepdims=True) * 100.0
+        ax.imshow(row_pct, cmap=cmap_use, vmin=0, vmax=82, aspect="equal")
+        for i in range(3):
+            for j in range(3):
+                cnt = int(cm[i, j])
+                pct = row_pct[i, j]
+                tc = "#FFFFFF" if pct > 52 else "#222222"
+                ax.text(j, i, f"{cnt}\n({pct:.1f}%)", ha="center", va="center",
+                        fontsize=8.6, fontweight="bold" if i == j else "normal", color=tc)
+        ax.set_xticks(range(3))
+        ax.set_xticklabels(cls_short, fontsize=8.4)
+        ax.set_yticks(range(3))
+        ax.set_yticklabels(cls_short if idx == 0 else ["", "", ""], fontsize=8.4)
+        ax.tick_params(length=0)
+        for sp in ax.spines.values():
+            sp.set_edgecolor("#CCCCCC")
+            sp.set_linewidth(0.7)
+        ax.set_xlabel("模型预测类别 (Predicted)", fontsize=9.0)
+        if idx == 0:
+            ax.set_ylabel("真实标注类别 (Gold)", fontsize=9.0)
+        ax.set_title(title_str, loc="left", fontsize=10.2, fontweight="bold", pad=8)
+
+    # (c) 全模型与文献基线森林对比图（含右侧对齐数值列）
+    ax3 = fig.add_subplot(gs[2])
+    style_ax(ax3, despine_left=True)
+    forest_rows = [
+        ("多数类基线 (全猜 Amb)", 0.2672, 0.0, C_GRAY, "s"),
+        ("TF-IDF (1-2g, 无加权)", 0.3726, 0.0, C_GRAY, "s"),
+        ("冻结 MiniLM (256词片)", 0.4033, 0.0, C_BLUE, "D"),
+        ("TF-IDF (1-2g + 类别均衡)", 0.4310, 0.0, C_BLUE, "D"),
+        ("文献: DeBERTa-base [1]", 0.4410, 0.0, C_AMBER, "^"),
+        ("文献: XLNet-base [1]", 0.5180, 0.0, C_AMBER, "^"),
+        ("文献: RoBERTa-base [1]", 0.5300, 0.0, C_AMBER, "^"),
+        ("MiniLM-CE (本文, 3种子)", 0.5550, 0.0145, C_ROSE, "o"),
+    ]
+    yf = np.arange(len(forest_rows))
+    ax3.xaxis.grid(True, color="#E6E4DD", linestyle="-", lw=0.7, zorder=0)
+    ax3.axhline(6.5, color="#DCDAD3", linestyle="--", lw=0.9)
+
+    for yi, (mname, mv, sv, col, mk) in enumerate(forest_rows):
+        if sv > 0:
+            ax3.errorbar(mv, yi, xerr=sv, fmt="none", ecolor=col, elinewidth=1.8, capsize=3.8, capthick=1.4, zorder=3)
+        ax3.plot(mv, yi, marker=mk, markersize=6.8 if yi == 7 else 5.8,
+                 markerfacecolor="white" if yi < 7 else col, markeredgecolor=col, markeredgewidth=1.6, zorder=4)
+        lbl_num = f"{mv:.4f} ± {sv:.4f}" if sv > 0 else f"{mv:.4f}"
+        ax3.text(0.705, yi, lbl_num, va="center", ha="right",
+                 fontsize=8.5, fontweight="bold" if yi == 7 else "normal",
+                 color="#8E3B52" if yi == 7 else "#222222", family="Times New Roman")
+
+    ax3.set_yticks(yf)
+    ax3.set_yticklabels([r[0] for r in forest_rows], fontsize=8.4)
+    ax3.set_xlim(0.22, 0.72)
+    ax3.set_xticks([0.25, 0.35, 0.45, 0.55])
+    ax3.set_xlabel(r"QEvasion 测试集 Macro-F1 $\uparrow$", fontsize=9.0)
+    ax3.set_title("(c) 原任务消融与文献编码器基线对比", loc="left", fontsize=10.2, fontweight="bold", pad=8)
+
+    fig.savefig(FIG_DIR / "final_fig4_rq1_cm_and_forest.png", dpi=350, bbox_inches="tight", facecolor="#FFFFFF")
+    plt.close(fig)
+
+
+# =============================================================================
+# 图 5：RQ1 子群体 8 维空心点雷达图 + 引线气泡散点图（复刻顶刊双面板构图）
+# =============================================================================
+def plot_fig5(d: dict) -> None:
+    fig = plt.figure(figsize=(15.0, 5.5), dpi=350, facecolor="#FFFFFF")
+    gs = gridspec.GridSpec(1, 2, width_ratios=[1.08, 1.12], wspace=0.36)
+    fig.subplots_adjust(left=0.05, right=0.97, top=0.84, bottom=0.13)
+
+    # (a) 8 维空心点雷达图
+    ax_r = fig.add_subplot(gs[0], projection="polar")
+    ax_r.set_facecolor(PANEL_BG)
+
+    cats = [
+        "单一问题\n(sQA=1, n=105)",
+        "确认追问\n(n=70)",
+        "全新采访URL\n(n=190)",
+        "少数类CNR\n召回率",
+        "Obama OOF\n(455词长答)",
+        "Bush OOF\n(326词)",
+        "复合多子问题\n(sQA≥2, n=203)",
+        "常规开放提问\n(n=238)",
+    ]
+    v_maj = [24.4, 23.5, 26.6, 0.0, 27.0, 24.2, 27.8, 27.6]
+    v_tf = [48.6, 32.8, 43.5, 47.8, 44.5, 48.7, 37.8, 46.3]
+    v_ce = [66.8, 57.1, 60.2, 73.9, 48.8, 49.5, 47.7, 53.3]
+
+    N = len(cats)
+    ang = np.linspace(0, 2 * np.pi, N, endpoint=False).tolist()
+    ang_c = ang + ang[:1]
+
+    ax_r.set_theta_offset(np.pi / 2)
+    ax_r.set_theta_direction(-1)
+    ax_r.set_ylim(0, 82)
+    ax_r.set_yticks([20, 40, 60, 80])
+    ax_r.set_yticklabels(["20", "40", "60", "80%"], fontsize=8.2, color="#666666")
+    ax_r.set_rlabel_position(22.5)
+    ax_r.yaxis.grid(True, color="#DFDDD6", lw=0.75)
+    ax_r.xaxis.grid(True, color="#E4E2DC", lw=0.75)
+    ax_r.spines["polar"].set_color("#B8B6B0")
+    ax_r.spines["polar"].set_linewidth(0.85)
+    ax_r.set_xticks(ang)
+    ax_r.set_xticklabels(cats, fontsize=8.8)
+    ax_r.tick_params(axis="x", pad=11)
+
+    p1, = ax_r.plot(ang_c, v_maj + v_maj[:1], ":", lw=1.6, color=C_GRAY,
+                    marker="s", ms=5.2, mfc="white", mec=C_GRAY, mew=1.3, label="多数类基线")
+    p2, = ax_r.plot(ang_c, v_tf + v_tf[:1], "--", lw=1.85, color=C_BLUE,
+                    marker="D", ms=5.4, mfc="white", mec=C_BLUE, mew=1.4, label="TF-IDF + LR")
+    ax_r.fill(ang_c, v_ce + v_ce[:1], color=C_ROSE, alpha=0.11)
+    p3, = ax_r.plot(ang_c, v_ce + v_ce[:1], "-", lw=2.2, color=C_ROSE,
+                    marker="o", ms=6.0, mfc="white", mec=C_ROSE, mew=1.6, label="头尾微调 MiniLM-CE")
+
+    ax_r.legend(handles=[p1, p2, p3], loc="upper center", bbox_to_anchor=(0.5, 1.21),
+                ncol=3, frameon=False, fontsize=9.2, columnspacing=1.0)
+    ax_r.set_title("(a) 多维子群体判别能力轮廓对比", loc="center", fontsize=10.6, fontweight="bold", pad=32)
+
+    # (b) 子群体模糊度占比 × 模型相对增益 × 样本规模引线气泡散点图（对标 BrickGPT 图2左）
+    ax_b = fig.add_subplot(gs[1])
+    style_ax(ax_b)
+    ax_b.grid(True, color="#EAE8E1", linestyle="-", lw=0.65, zorder=0)
+    ax_b.axhline(0, color="#888888", linestyle="--", lw=0.95, zorder=1)
+    ax_b.axvline(60.0, color="#AAAAAA", linestyle=":", lw=0.95, zorder=1)
+
+    # (名称, Ambivalent占比%, MiniLM相对TF-IDF增益pp, 样本数n, 颜色, 标注偏移dx, dy)
+    bubbles = [
+        ("单一问题 (sQA=1)", 58.1, +18.22, 105, C_TEAL, -7.2, +3.8),
+        ("复合多子问题 (sQA≥2)", 71.4, +9.97, 203, C_ROSE, -6.5, +4.8),
+        ("确认追问句式", 54.3, +24.27, 70, C_TEAL, +7.2, +1.2),
+        ("常规开放提问", 70.6, +6.99, 238, C_BLUE, -8.5, -5.2),
+        ("全新采访 URL", 65.8, +16.71, 190, C_TEAL, -7.5, -0.5),
+        ("同源采访 URL", 68.6, +3.38, 118, C_BLUE, -7.5, -4.8),
+        ("Trump OOF (161词)", 55.6, -3.72, 600, C_AMBER, +6.8, -1.5),
+        ("Obama OOF (455词)", 68.1, +4.25, 550, C_ROSE, +5.2, -4.8),
+        ("Bush OOF (326词)", 57.0, +0.71, 450, C_GRAY, -6.8, +4.5),
+        ("Biden OOF (269词)", 52.1, +2.02, 399, C_GRAY, +5.5, +4.2),
+    ]
+
+    for bname, x_amb, y_gain, n_sz, col, dx, dy in bubbles:
+        area = np.sqrt(n_sz) * 26.0
+        ax_b.scatter(x_amb, y_gain, s=area, color=col, alpha=0.52, edgecolors="#3A4A48", linewidth=1.0, zorder=3)
+        ax_b.annotate(
+            f"{bname}\n({y_gain:+.1f} pp)",
+            xy=(x_amb, y_gain),
+            xytext=(x_amb + dx, y_gain + dy),
+            arrowprops=dict(arrowstyle="-", color="#777777", lw=0.75, shrinkA=0, shrinkB=4),
+            fontsize=8.0,
+            ha="center",
+            va="center",
+            zorder=4,
+        )
+
+    # 样本规模图例圆圈
+    for s_val, s_lbl in [(80, "n ≈ 80"), (200, "n ≈ 200"), (550, "n ≥ 500 (OOF)")]:
+        ax_b.scatter([], [], s=np.sqrt(s_val) * 26.0, color=C_TEAL, alpha=0.45,
+                     edgecolors="#3A4A48", linewidth=0.9, label=s_lbl)
+    ax_b.legend(loc="lower left", frameon=True, facecolor="#FFFFFF", edgecolor="#E0DED8",
+                fontsize=8.0, labelspacing=0.9, borderpad=0.7, title="子集样本规模", title_fontsize=8.2)
+
+    ax_b.set_xlim(47, 77)
+    ax_b.set_ylim(-8.5, 29.5)
+    ax_b.set_xlabel("子群体内 Ambivalent 模糊样本占比 (%)", fontsize=9.2)
+    ax_b.set_ylabel(r"神经表示相对词袋增益 $\Delta$ Macro-F1 (pp)", fontsize=9.2)
+    ax_b.set_title("(b) 子群体模糊度、样本规模与模型增益关系图", loc="left", fontsize=10.6, fontweight="bold", pad=10)
+
+    fig.savefig(FIG_DIR / "final_fig5_subgroups_radar_bubble.png", dpi=350, bbox_inches="tight", facecolor="#FFFFFF")
+    plt.close(fig)
+
+
+# =============================================================================
+# 图 6：RQ2 零样本消融 + RQ3 数据效率带状曲线 + 全场景增益青瓷热力图（三面板）
+# =============================================================================
+def plot_fig6(d: dict) -> None:
+    fig = plt.figure(figsize=(15.4, 5.2), dpi=350, facecolor="#FFFFFF")
+    gs = gridspec.GridSpec(1, 3, width_ratios=[1.0, 1.12, 0.98], wspace=0.36)
+    fig.subplots_adjust(left=0.06, right=0.96, top=0.86, bottom=0.15)
 
     # (a) RQ2: 零样本迁移中保留 vs 剔除源域 Ambivalent 的对比
-    ax = axes[0]
-    groups = ["TF-IDF\n全源域(n=3448)", "TF-IDF\n去Amb(n=1408)", "MiniLM-CE\n全源域(n=3448)", "MiniLM-CE\n去Amb(n=1408)"]
-    m_f1 = [0.3939, 0.4711, 0.4460, 0.4727]
-    ent_r = [0.0825, 0.2867, 0.1316, 0.3469]
-    not_r = [0.9086, 0.6981, 0.9366, 0.6841]
+    ax1 = fig.add_subplot(gs[0])
+    style_ax(ax1)
+    x1 = np.arange(4)
+    g1_lbls = ["TF-IDF\n全源域", "TF-IDF\n去Amb消融", "MiniLM-CE\n全源域", "MiniLM-CE\n去Amb消融"]
+    f1_vals = [0.3939, 0.4711, 0.4460, 0.4727]
+    ent_rec = [0.0825, 0.2867, 0.1316, 0.3469]
+    not_rec = [0.9086, 0.6981, 0.9366, 0.6841]
 
-    x = np.arange(len(groups))
     w = 0.25
-    b1 = ax.bar(x - w, m_f1, w, label="QNLI 零样本 Macro-F1", color="#2B5C8F", edgecolor="black", linewidth=0.5)
-    b2 = ax.bar(x, ent_r, w, label="Entailment 召回率", color="#4C9F70", edgecolor="black", linewidth=0.5)
-    b3 = ax.bar(x + w, not_r, w, label="Not-Entailment 召回率", color="#D97724", edgecolor="black", linewidth=0.5)
+    ax1.yaxis.grid(True, color="#E6E4DD", linestyle="-", lw=0.7, zorder=0)
+    b1 = ax1.bar(x1 - w, f1_vals, w, color=C_BLUE, alpha=0.9, label="零样本 Macro-F1", zorder=3)
+    b2 = ax1.bar(x1, ent_rec, w, color=C_TEAL, alpha=0.9, label="Entailment 正类召回", zorder=3)
+    b3 = ax1.bar(x1 + w, not_rec, w, color=C_AMBER, alpha=0.85, label="Not-Entail 负类召回", zorder=3)
+
     for bars in (b1, b2):
         for b in bars:
             h = b.get_height()
-            ax.text(b.get_x() + b.get_width() / 2, h + 0.015, f"{h:.3f}", ha="center", va="bottom", fontsize=7.5, fontweight="bold")
-    ax.set_ylabel("指标数值", fontsize=10)
-    ax.set_title("(a) RQ2：源域 Ambivalent 合并对零样本迁移召回偏置的影响", fontsize=10.5, fontweight="bold")
-    ax.set_xticks(x)
-    ax.set_xticklabels(groups, fontsize=8.5)
-    ax.set_ylim(0, 1.06)
-    ax.grid(axis="y", linestyle="--", alpha=0.4)
-    ax.legend(fontsize=8.2, loc="upper right")
+            ax1.text(b.get_x() + b.get_width() / 2, h + 0.015, f"{h:.3f}",
+                     ha="center", va="bottom", fontsize=7.4, fontweight="bold")
 
-    # (b) 源域二分类 vs QNLI 零样本 vs QNLI 100% 重训对比
-    ax2 = axes[1]
-    stages = ["源域二分类\n(QEvasion 测试集)", "跨场景零样本复用\n(0% QNLI 标注)", "目标域完整适配\n(100% QNLI 标注)"]
-    tf_s = [0.4875, 0.3939, 0.5812]
-    ce_s = [0.5910, 0.4460, 0.8465]
-    ce_err = [0.0134, 0.0064, 0.0021]
-    x2 = np.arange(3)
-    w2 = 0.34
-    b_t = ax2.bar(x2 - w2 / 2, tf_s, w2, label="TF-IDF + LR", color="#7F9EB2", edgecolor="black", linewidth=0.6)
-    b_c = ax2.bar(x2 + w2 / 2, ce_s, w2, yerr=ce_err, capsize=3, label="MiniLM Cross-Encoder", color="#C85A53", edgecolor="black", linewidth=0.6)
-    for b in b_t:
-        ax2.text(b.get_x() + b.get_width() / 2, b.get_height() + 0.015, f"{b.get_height():.4f}", ha="center", va="bottom", fontsize=8.3)
-    for b, e in zip(b_c, ce_err):
-        ax2.text(b.get_x() + b.get_width() / 2, b.get_height() + e + 0.015, f"{b.get_height():.4f}", ha="center", va="bottom", fontsize=8.3, fontweight="bold")
-    ax2.axhline(0.3309, color="gray", linestyle="--", lw=1.0, label="QNLI 多数类基线 (0.3309)")
-    ax2.set_ylabel("Macro-F1", fontsize=10)
-    ax2.set_title("(b) 统一适配器从源域到目标域零样本与重训表现", fontsize=10.5, fontweight="bold")
-    ax2.set_xticks(x2)
-    ax2.set_xticklabels(stages, fontsize=8.8)
-    ax2.set_ylim(0, 0.96)
-    ax2.grid(axis="y", linestyle="--", alpha=0.4)
-    ax2.legend(fontsize=8.2, loc="upper left")
+    ax1.annotate("砍掉60%模糊样本\n正类召回翻 2.6~3.5倍", xy=(3.0, 0.405), xytext=(1.75, 0.62),
+                 arrowprops=dict(arrowstyle="->", color=C_ROSE, lw=1.1),
+                 fontsize=7.9, color="#8E3B52", ha="center",
+                 bbox=dict(boxstyle="round,pad=0.2", fc=PANEL_BG, ec="none", alpha=0.85))
+    ax1.set_xticks(x1)
+    ax1.set_xticklabels(g1_lbls, fontsize=8.3)
+    ax1.set_ylim(0, 1.08)
+    ax1.set_ylabel("QNLI 测试集指标 (n = 5,000)", fontsize=9.0)
+    ax1.legend(loc="upper left", frameon=True, facecolor="#FFFFFF", edgecolor="#E0DED8", fontsize=7.6)
+    ax1.set_title("(a) RQ2：源域去 Ambivalent 零样本消融", loc="left", fontsize=10.3, fontweight="bold", pad=8)
 
-    fig.tight_layout()
-    fig.savefig(FIG_DIR / "final_fig3_rq2_zeroshot_boundary.png", dpi=300, bbox_inches="tight")
+    # (b) RQ3: QNLI 0% -> 10% -> 30% -> 100% 数据效率曲线
+    ax2 = fig.add_subplot(gs[1])
+    style_ax(ax2)
+    bx = np.array([0, 1, 2, 3])
+    tf_m = np.array([0.3939, 0.5543, 0.5656, 0.5812])
+    tf_s = np.array([0.0000, 0.0053, 0.0026, 0.0000])
+    ce_m = np.array([0.4460, 0.7764, 0.8109, 0.8465])
+    ce_s = np.array([0.0064, 0.0055, 0.0048, 0.0021])
+
+    ax2.grid(True, color="#E6E4DD", linestyle="-", lw=0.7, zorder=0)
+    ax2.axhline(0.5812, color=C_BLUE, linestyle=":", lw=1.1, label="100% TF-IDF 上限 (0.5812)")
+    ax2.axhline(0.3309, color=C_GRAY, linestyle="--", lw=1.0, label="QNLI 多数类基线 (0.3309)")
+
+    ax2.fill_between(bx, ce_m - ce_s * 2.5, ce_m + ce_s * 2.5, color=C_ROSE, alpha=0.18, zorder=2)
+    ax2.plot(bx, ce_m, "-o", color=C_ROSE, lw=2.3, ms=6.5, mfc="white", mec=C_ROSE, mew=1.7,
+             label="MiniLM-CE 微调 (3种子均值±SD)", zorder=5)
+    ax2.plot(bx, tf_m, "--D", color=C_BLUE, lw=1.9, ms=5.8, mfc="white", mec=C_BLUE, mew=1.5,
+             label="TF-IDF + LR (3种子均值±SD)", zorder=4)
+
+    for i, (vm, vt) in enumerate(zip(ce_m, tf_m)):
+        ax2.text(bx[i], vm + 0.020, f"{vm:.4f}", ha="center", va="bottom",
+                 fontsize=8.3, fontweight="bold", color="#8E3B52")
+        dy = -0.025 if i == 0 else -0.032
+        ax2.text(bx[i], vt + dy, f"{vt:.4f}", ha="center", va="top", fontsize=8.1, color="#2C5278")
+
+    ax2.annotate("仅 10% 标注 (2,000条)\n即超 100% TF-IDF +19.52 pp",
+                 xy=(1, 0.7764), xytext=(1.55, 0.655),
+                 arrowprops=dict(arrowstyle="->", color=C_ROSE, lw=1.15),
+                 fontsize=8.0, color="#8E3B52", ha="center")
+    ax2.set_xticks(bx)
+    ax2.set_xticklabels(["0%\n(零样本)", "10%\n(2,000)", "30%\n(6,000)", "100%\n(20,000)"], fontsize=8.5)
+    ax2.set_ylim(0.29, 0.92)
+    ax2.set_ylabel("QNLI 测试集 Macro-F1", fontsize=9.0)
+    ax2.legend(loc="lower right", frameon=True, facecolor="#FFFFFF", edgecolor="#E0DED8", fontsize=7.5)
+    ax2.set_title("(b) RQ3：目标域标注数据效率增长曲线", loc="left", fontsize=10.3, fontweight="bold", pad=8)
+
+    # (c) 跨子集与跨预算增益青瓷热力矩阵（对标 BrickGPT 图2右）
+    ax3 = fig.add_subplot(gs[2])
+    r_lbls = [
+        "源域: 单一问题",
+        "源域: 复合问题",
+        "源域: 确认追问",
+        "源域: 全新URL",
+        "QNLI: 0% 零样本",
+        "QNLI: 0% 去Amb",
+        "QNLI: 10% (2k)",
+        "QNLI: 30% (6k)",
+        "QNLI: 100% (20k)",
+    ]
+    c_lbls = ["TF-IDF\nvs 多数类", "MiniLM\nvs 多数类", "MiniLM\nvs TF-IDF"]
+    hm = np.array([
+        [+24.2, +42.4, +18.2],
+        [+10.0, +19.9, +10.0],
+        [+9.3,  +33.6, +24.3],
+        [+16.9, +33.6, +16.7],
+        [+6.3,  +11.5, +5.2],
+        [+14.0, +14.2, +0.2],
+        [+22.3, +44.6, +22.2],
+        [+23.5, +48.0, +24.5],
+        [+25.0, +51.6, +26.5],
+    ])
+    im = ax3.imshow(hm, cmap=CMAP_CELADON, vmin=0, vmax=52, aspect="auto")
+    ax3.axhline(3.5, color="#FFFFFF", lw=2.2)
+    for i in range(hm.shape[0]):
+        for j in range(hm.shape[1]):
+            v = hm[i, j]
+            ax3.text(j, i, f"+{v:.1f}", ha="center", va="center",
+                     fontsize=8.0, color="#FFFFFF" if v > 36 else "#1F2D2A")
+    ax3.set_xticks(range(3))
+    ax3.set_xticklabels(c_lbls, fontsize=8.0)
+    ax3.set_yticks(range(len(r_lbls)))
+    ax3.set_yticklabels(r_lbls, fontsize=8.2)
+    ax3.tick_params(length=0)
+    for sp in ax3.spines.values():
+        sp.set_visible(False)
+    cb = fig.colorbar(im, ax=ax3, fraction=0.048, pad=0.04, shrink=0.80)
+    cb.outline.set_linewidth(0.6)
+    cb.outline.set_edgecolor("#999999")
+    cb.ax.tick_params(labelsize=7.8)
+    cb.set_label(r"$\Delta$ Macro-F1 (pp)", fontsize=8.5)
+    ax3.set_title("(c) 全场景相对增益热力矩阵", loc="left", fontsize=10.3, fontweight="bold", pad=8)
+
+    fig.savefig(FIG_DIR / "final_fig6_transfer_and_efficiency.png", dpi=350, bbox_inches="tight", facecolor="#FFFFFF")
     plt.close(fig)
 
 
-def make_fig4(d: dict) -> None:
-    fig, axes = plt.subplots(1, 2, figsize=(11.5, 4.4))
+# =============================================================================
+# 图 7：5 个典型误判样本的三类预测概率分布与错误机制可视化图
+# =============================================================================
+def plot_fig7(d: dict) -> None:
+    err_df = d["errors"].set_index("sample_id")
+    cases = [
+        ("test_1", "案例1: test_1 (145词, 条件承诺转移)\nGold: Ambivalent  →  Pred: Clear Reply"),
+        ("test_32", "案例2: test_32 (128词, 句首\"No\"捷径)\nGold: Clear Non-Reply  →  Pred: Clear Reply"),
+        ("test_43", "案例3: test_43 (105词, 局部拒答模板)\nGold: Ambivalent  →  Pred: Clear Non-Reply"),
+        ("test_39", "案例4: test_39 (932词, 超长中段漏答)\nGold: Ambivalent  →  Pred: Clear Reply"),
+        ("test_36", "案例5: test_36 (30词, 驳斥失实前提)\nGold: Clear Reply  →  Pred: Ambivalent"),
+    ]
+    cases.reverse()
 
-    # (a) RQ3: QNLI 标注数据效率曲线 (0% / 10% / 30% / 100%)
-    ax = axes[0]
-    budgets = ["0%\n(零样本)", "10%\n(n=2,000)", "30%\n(n=6,000)", "100%\n(n=20,000)"]
-    bx = np.arange(4)
+    fig, ax = plt.subplots(figsize=(13.6, 4.1), dpi=350, facecolor="#FFFFFF")
+    fig.subplots_adjust(left=0.31, right=0.97, top=0.78, bottom=0.16)
+    style_ax(ax, despine_left=True)
 
-    tf_m = [0.3939, 0.5543, 0.5656, 0.5812]
-    tf_s = [0.0000, 0.0053, 0.0026, 0.0000]
-    ce_m = [0.4460, 0.7764, 0.8109, 0.8465]
-    ce_s = [0.0064, 0.0055, 0.0048, 0.0021]
+    y = np.arange(len(cases))
+    p_cr = np.array([float(err_df.loc[c[0], "prob_clear_reply"]) for c in cases]) * 100
+    p_am = np.array([float(err_df.loc[c[0], "prob_ambivalent"]) for c in cases]) * 100
+    p_cn = np.array([float(err_df.loc[c[0], "prob_clear_non_reply"]) for c in cases]) * 100
 
-    ax.errorbar(bx, ce_m, yerr=ce_s, fmt="-o", color="#C85A53", lw=2.2, markersize=6.5, capsize=4, label="MiniLM-CE 微调 (均值±标准差)")
-    ax.errorbar(bx, tf_m, yerr=tf_s, fmt="-s", color="#2B5C8F", lw=2.2, markersize=6.5, capsize=4, label="TF-IDF + LR (均值±标准差)")
-    ax.axhline(0.5812, color="#2B5C8F", linestyle=":", lw=1.1, alpha=0.8, label="100% TF-IDF 上限 (0.5812)")
-    ax.axhline(0.3309, color="gray", linestyle="--", lw=1.0, alpha=0.8, label="QNLI 多数类基线 (0.3309)")
+    b_cr = ax.barh(y, p_cr, height=0.55, color=C_TEAL, alpha=0.88, label="P(Clear Reply)")
+    b_am = ax.barh(y, p_am, left=p_cr, height=0.55, color=C_AMBER, alpha=0.88, label="P(Ambivalent)")
+    b_cn = ax.barh(y, p_cn, left=p_cr + p_am, height=0.55, color=C_ROSE, alpha=0.88, label="P(Clear Non-Reply)")
 
-    for i, (vm, vt) in enumerate(zip(ce_m, tf_m)):
-        ax.text(bx[i], vm + 0.022, f"{vm:.4f}", ha="center", va="bottom", fontsize=8.5, fontweight="bold", color="#9E2A2B")
-        offset = -0.028 if i == 0 else -0.036
-        ax.text(bx[i], vt + offset, f"{vt:.4f}", ha="center", va="top", fontsize=8.5, color="#1D3557")
+    for yi, (cr, am, cn) in enumerate(zip(p_cr, p_am, p_cn)):
+        if cr >= 10:
+            ax.text(cr / 2, yi, f"{cr:.1f}%", ha="center", va="center", fontsize=8.4, fontweight="bold", color="#FFFFFF")
+        if am >= 10:
+            ax.text(cr + am / 2, yi, f"{am:.1f}%", ha="center", va="center", fontsize=8.4, fontweight="bold", color="#222222")
+        if cn >= 10:
+            ax.text(cr + am + cn / 2, yi, f"{cn:.1f}%", ha="center", va="center", fontsize=8.4, fontweight="bold", color="#FFFFFF")
 
-    ax.annotate("仅 10% 标注即超出\n100% TF-IDF +19.52 个点", xy=(1, 0.7764), xytext=(1.55, 0.66),
-                arrowprops=dict(arrowstyle="->", color="#C85A53", lw=1.2), fontsize=8.5, color="#9E2A2B", ha="center")
+    ax.set_yticks(y)
+    ax.set_yticklabels([c[1] for c in cases], fontsize=8.6)
+    ax.set_xlim(0, 100)
+    ax.set_xlabel("微调 MiniLM-CE 输出类别概率分布 Softmax Probability (%)", fontsize=9.2)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, 1.14), ncol=3, frameon=False, fontsize=9.2)
+    ax.set_title("五个典型误判案例的模型预测置信度剖析（临界摇摆 vs 局部触发词高置信假阳性）",
+                 loc="left", fontsize=10.5, fontweight="bold", pad=34)
 
-    ax.set_ylabel("QNLI 测试集 Macro-F1 (n=5,000)", fontsize=10)
-    ax.set_xlabel("目标域 QNLI 训练标注数据比例", fontsize=10)
-    ax.set_title("(a) RQ3：不同标注规模下两类模型的数据效率曲线", fontsize=10.8, fontweight="bold")
-    ax.set_xticks(bx)
-    ax.set_xticklabels(budgets, fontsize=9)
-    ax.set_ylim(0.28, 0.93)
-    ax.grid(True, linestyle="--", alpha=0.4)
-    ax.legend(fontsize=8, loc="lower right")
-
-    # (b) MiniLM-CE 在不同标注量下的分类别 F1 与内部验证集选轮曲线
-    ax2 = axes[1]
-    c0_f1 = [0.2198, 0.7910, 0.8212, 0.8511]
-    c1_f1 = [0.6722, 0.7618, 0.8006, 0.8418]
-    w = 0.34
-    b0 = ax2.bar(bx - w / 2, c0_f1, w, label="MiniLM-CE: Entailment F1", color="#4C9F70", edgecolor="black", linewidth=0.5)
-    b1 = ax2.bar(bx + w / 2, c1_f1, w, label="MiniLM-CE: Not-Entailment F1", color="#E09F3E", edgecolor="black", linewidth=0.5)
-    for b in b0:
-        ax2.text(b.get_x() + b.get_width() / 2, b.get_height() + 0.012, f"{b.get_height():.3f}", ha="center", va="bottom", fontsize=8)
-    for b in b1:
-        ax2.text(b.get_x() + b.get_width() / 2, b.get_height() + 0.012, f"{b.get_height():.3f}", ha="center", va="bottom", fontsize=8)
-    ax2.set_ylabel("类别 F1 分数", fontsize=10)
-    ax2.set_xlabel("目标域 QNLI 训练标注数据比例", fontsize=10)
-    ax2.set_title("(b) MiniLM-CE 两类 F1 均衡化过程（消除零样本偏置）", fontsize=10.8, fontweight="bold")
-    ax2.set_xticks(bx)
-    ax2.set_xticklabels(budgets, fontsize=9)
-    ax2.set_ylim(0, 0.96)
-    ax2.grid(axis="y", linestyle="--", alpha=0.4)
-    ax2.legend(fontsize=8.5, loc="lower right")
-
-    fig.tight_layout()
-    fig.savefig(FIG_DIR / "final_fig4_rq3_data_efficiency.png", dpi=300, bbox_inches="tight")
+    fig.savefig(FIG_DIR / "final_fig7_error_case_probs.png", dpi=350, bbox_inches="tight", facecolor="#FFFFFF")
     plt.close(fig)
 
 
 if __name__ == "__main__":
-    data = load_all()
-    make_fig1(data)
-    make_fig2(data)
-    make_fig3(data)
-    make_fig4(data)
-    print("Generated 4 Final Project figures in", FIG_DIR)
+    data = load_data()
+    plot_fig1(data)
+    plot_fig3(data)
+    plot_fig4(data)
+    plot_fig5(data)
+    plot_fig6(data)
+    plot_fig7(data)
+    print("Successfully generated 6 Morandi multi-panel figures in:", FIG_DIR)
