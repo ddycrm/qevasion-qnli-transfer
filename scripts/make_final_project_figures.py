@@ -79,6 +79,7 @@ def load_data() -> dict:
         "ce": json.loads((TAB_DIR / "crossencoder_results.json").read_text(encoding="utf-8")),
         "val_ms": json.loads((TAB_DIR / "val_and_multiseed_results.json").read_text(encoding="utf-8")),
         "ext": json.loads((TAB_DIR / "final_extension_results.json").read_text(encoding="utf-8")),
+        "rigor": json.loads((TAB_DIR / "rigor_and_bonus_results.json").read_text(encoding="utf-8")),
         "errors": pd.read_csv(TAB_DIR / "crossencoder_errors.csv"),
     }
 
@@ -299,8 +300,8 @@ def plot_fig3(d: dict) -> None:
 # 图 4：RQ1 混淆矩阵演化与全模型森林区间对比图（三面板）
 # =============================================================================
 def plot_fig4(d: dict) -> None:
-    fig = plt.figure(figsize=(15.2, 4.6), dpi=350, facecolor="#FFFFFF")
-    gs = gridspec.GridSpec(1, 3, width_ratios=[0.95, 0.95, 1.32], wspace=0.38)
+    fig = plt.figure(figsize=(15.4, 4.6), dpi=350, facecolor="#FFFFFF")
+    gs = gridspec.GridSpec(1, 3, width_ratios=[0.92, 0.92, 1.35], wspace=0.47)
     fig.subplots_adjust(left=0.06, right=0.98, top=0.86, bottom=0.16)
 
     cls_short = ["Clear\nReply", "Ambivalent", "Clear\nNon-Reply"]
@@ -334,9 +335,10 @@ def plot_fig4(d: dict) -> None:
             ax.set_ylabel("真实标注类别 (Gold)", fontsize=9.0)
         ax.set_title(title_str, loc="left", fontsize=10.2, fontweight="bold", pad=8)
 
-    # (c) 全模型与文献基线森林对比图（含右侧对齐数值列）
+    # (c) 全模型、截断消融与文献基线森林对比图（含右侧对齐数值列）
     ax3 = fig.add_subplot(gs[2])
     style_ax(ax3, despine_left=True)
+    tr_ab = d["rigor"]["exp1_truncation_ablation"]["variants"]
     forest_rows = [
         ("多数类基线 (全猜 Amb)", 0.2672, 0.0, C_GRAY, "s"),
         ("TF-IDF (1-2g, 无加权)", 0.3726, 0.0, C_GRAY, "s"),
@@ -345,7 +347,9 @@ def plot_fig4(d: dict) -> None:
         ("文献: DeBERTa-base [1]", 0.4410, 0.0, C_AMBER, "^"),
         ("文献: XLNet-base [1]", 0.5180, 0.0, C_AMBER, "^"),
         ("文献: RoBERTa-base [1]", 0.5300, 0.0, C_AMBER, "^"),
-        ("MiniLM-CE (本文, 3种子)", 0.5550, 0.0145, C_ROSE, "o"),
+        ("MiniLM-CE (256直接前截断)", tr_ab["256_head_only"]["summary"]["macro_f1"]["mean"], tr_ab["256_head_only"]["summary"]["macro_f1"]["std"], C_TEAL, "o"),
+        ("MiniLM-CE (512头尾保留)", tr_ab["512_head_tail"]["summary"]["macro_f1"]["mean"], tr_ab["512_head_tail"]["summary"]["macro_f1"]["std"], C_ROSE, "o"),
+        ("MiniLM-CE (512直接前截断)", tr_ab["512_head_only"]["summary"]["macro_f1"]["mean"], tr_ab["512_head_only"]["summary"]["macro_f1"]["std"], C_ROSE, "D"),
     ]
     yf = np.arange(len(forest_rows))
     ax3.xaxis.grid(True, color="#E6E4DD", linestyle="-", lw=0.7, zorder=0)
@@ -353,20 +357,20 @@ def plot_fig4(d: dict) -> None:
 
     for yi, (mname, mv, sv, col, mk) in enumerate(forest_rows):
         if sv > 0:
-            ax3.errorbar(mv, yi, xerr=sv, fmt="none", ecolor=col, elinewidth=1.8, capsize=3.8, capthick=1.4, zorder=3)
-        ax3.plot(mv, yi, marker=mk, markersize=6.8 if yi == 7 else 5.8,
-                 markerfacecolor="white" if yi < 7 else col, markeredgecolor=col, markeredgewidth=1.6, zorder=4)
+            ax3.errorbar(mv, yi, xerr=sv, fmt="none", ecolor=col, elinewidth=1.7, capsize=3.5, capthick=1.3, zorder=3)
+        ax3.plot(mv, yi, marker=mk, markersize=6.2 if yi >= 7 else 5.5,
+                 markerfacecolor="white" if yi < 8 else col, markeredgecolor=col, markeredgewidth=1.5, zorder=4)
         lbl_num = f"{mv:.4f} ± {sv:.4f}" if sv > 0 else f"{mv:.4f}"
-        ax3.text(0.705, yi, lbl_num, va="center", ha="right",
-                 fontsize=8.5, fontweight="bold" if yi == 7 else "normal",
-                 color="#8E3B52" if yi == 7 else "#222222", family="Times New Roman")
+        ax3.text(0.735, yi, lbl_num, va="center", ha="right",
+                 fontsize=8.0, fontweight="bold" if yi >= 8 else "normal",
+                 color="#8E3B52" if yi >= 8 else "#222222", family="Times New Roman")
 
     ax3.set_yticks(yf)
-    ax3.set_yticklabels([r[0] for r in forest_rows], fontsize=8.4)
-    ax3.set_xlim(0.22, 0.72)
+    ax3.set_yticklabels([r[0] for r in forest_rows], fontsize=8.0)
+    ax3.set_xlim(0.22, 0.75)
     ax3.set_xticks([0.25, 0.35, 0.45, 0.55])
     ax3.set_xlabel(r"QEvasion 测试集 Macro-F1 $\uparrow$", fontsize=9.0)
-    ax3.set_title("(c) 原任务消融与文献编码器基线对比", loc="left", fontsize=10.2, fontweight="bold", pad=8)
+    ax3.set_title("(c) 截断策略控制消融与文献基线对比", loc="left", fontsize=10.2, fontweight="bold", pad=8)
 
     fig.savefig(FIG_DIR / "final_fig4_rq1_cm_and_forest.png", dpi=350, bbox_inches="tight", facecolor="#FFFFFF")
     plt.close(fig)
@@ -488,73 +492,117 @@ def plot_fig6(d: dict) -> None:
     gs = gridspec.GridSpec(1, 3, width_ratios=[1.0, 1.12, 0.98], wspace=0.36)
     fig.subplots_adjust(left=0.06, right=0.96, top=0.86, bottom=0.15)
 
-    # (a) RQ2: 零样本迁移中保留 vs 剔除源域 Ambivalent 的对比
+    # (a) RQ2: 零样本迁移中全源域、同规模含Amb对照 (n=1408) 与去Amb消融 (n=1408) 的对比
     ax1 = fig.add_subplot(gs[0])
     style_ax(ax1)
-    x1 = np.arange(4)
-    g1_lbls = ["TF-IDF\n全源域", "TF-IDF\n去Amb消融", "MiniLM-CE\n全源域", "MiniLM-CE\n去Amb消融"]
-    f1_vals = [0.3939, 0.4711, 0.4460, 0.4727]
-    ent_rec = [0.0825, 0.2867, 0.1316, 0.3469]
-    not_rec = [0.9086, 0.6981, 0.9366, 0.6841]
+    ctrl = d["rigor"]["exp2_matched_size_ratio_zeroshot_control"]
+    x1 = np.arange(6)
+    g1_lbls = [
+        "TF-IDF\n全源域\n(3448)",
+        "TF-IDF\n同规模含Amb\n(1408)",
+        "TF-IDF\n去Amb\n(1408)",
+        "MiniLM\n全源域\n(3448)",
+        "MiniLM\n同规模含Amb\n(1408)",
+        "MiniLM\n去Amb\n(1408)",
+    ]
+    f1_vals = [
+        0.3939,
+        ctrl["tfidf"]["summary"]["macro_f1"]["mean"],
+        0.4711,
+        0.4460,
+        ctrl["minilm_ce"]["summary"]["macro_f1"]["mean"],
+        0.4727,
+    ]
+    f1_errs = [
+        0.0,
+        ctrl["tfidf"]["summary"]["macro_f1"]["std"],
+        0.0,
+        0.0064,
+        ctrl["minilm_ce"]["summary"]["macro_f1"]["std"],
+        0.0676,
+    ]
+    ent_rec = [
+        0.0825,
+        ctrl["tfidf"]["summary"]["rec_class0"]["mean"],
+        0.2867,
+        0.1316,
+        ctrl["minilm_ce"]["summary"]["rec_class0"]["mean"],
+        0.3469,
+    ]
 
-    w = 0.25
+    w = 0.34
     ax1.yaxis.grid(True, color="#E6E4DD", linestyle="-", lw=0.7, zorder=0)
-    b1 = ax1.bar(x1 - w, f1_vals, w, color=C_BLUE, alpha=0.9, label="零样本 Macro-F1", zorder=3)
-    b2 = ax1.bar(x1, ent_rec, w, color=C_TEAL, alpha=0.9, label="Entailment 正类召回", zorder=3)
-    b3 = ax1.bar(x1 + w, not_rec, w, color=C_AMBER, alpha=0.85, label="Not-Entail 负类召回", zorder=3)
+    ax1.axvline(2.5, color="#DCDAD3", linestyle="--", lw=0.9, zorder=1)
+    b1 = ax1.bar(x1 - w / 2, f1_vals, w, color=C_BLUE, alpha=0.9, label="零样本 Macro-F1 (±SD)", zorder=3)
+    b2 = ax1.bar(x1 + w / 2, ent_rec, w, color=C_TEAL, alpha=0.88, label="Entailment 正类召回", zorder=3)
 
-    for bars in (b1, b2):
-        for b in bars:
-            h = b.get_height()
-            ax1.text(b.get_x() + b.get_width() / 2, h + 0.015, f"{h:.3f}",
-                     ha="center", va="bottom", fontsize=7.4, fontweight="bold")
+    for xi, fv, fe in zip(x1, f1_vals, f1_errs):
+        if fe > 0:
+            ax1.errorbar(xi - w / 2, fv, yerr=fe, fmt="none", ecolor="#222222", elinewidth=1.0, capsize=2.5, zorder=4)
+        ax1.text(xi - w / 2, fv + fe + 0.015, f"{fv:.3f}", ha="center", va="bottom", fontsize=6.9, fontweight="bold")
 
-    ax1.annotate("砍掉60%模糊样本\n正类召回翻 2.6~3.5倍", xy=(3.0, 0.405), xytext=(1.75, 0.62),
-                 arrowprops=dict(arrowstyle="->", color=C_ROSE, lw=1.1),
-                 fontsize=7.9, color="#8E3B52", ha="center",
-                 bbox=dict(boxstyle="round,pad=0.2", fc=PANEL_BG, ec="none", alpha=0.85))
+    ax1.annotate("固定 n=1,408 与 1052:356\n去Amb较含Amb提升 +10.7 pp", xy=(5 - w / 2, 0.595), xytext=(3.85, 0.80),
+                 arrowprops=dict(arrowstyle="->", color=C_ROSE, lw=1.05),
+                 fontsize=7.6, color="#8E3B52", ha="center",
+                 bbox=dict(boxstyle="round,pad=0.2", fc=PANEL_BG, ec="none", alpha=0.88))
     ax1.set_xticks(x1)
-    ax1.set_xticklabels(g1_lbls, fontsize=8.3)
-    ax1.set_ylim(0, 1.08)
-    ax1.set_ylabel("QNLI 测试集指标 (n = 5,000)", fontsize=9.0)
-    ax1.legend(loc="upper left", frameon=True, facecolor="#FFFFFF", edgecolor="#E0DED8", fontsize=7.6)
-    ax1.set_title("(a) RQ2：源域去 Ambivalent 零样本消融", loc="left", fontsize=10.3, fontweight="bold", pad=8)
+    ax1.set_xticklabels(g1_lbls, fontsize=7.2)
+    ax1.set_ylim(0, 1.06)
+    ax1.set_ylabel("QNLI 零样本测试指标 (n = 5,000)", fontsize=9.0)
+    ax1.legend(loc="upper left", frameon=True, facecolor="#FFFFFF", edgecolor="#E0DED8", fontsize=7.4)
+    ax1.set_title("(a) RQ2：同规模同比例控制下零样本消融", loc="left", fontsize=10.1, fontweight="bold", pad=8)
 
-    # (b) RQ3: QNLI 0% -> 10% -> 30% -> 100% 数据效率曲线
+    # (b) RQ3: QNLI 0% / 10% / 30% / 100% 数据效率与两阶段迁移对比
     ax2 = fig.add_subplot(gs[1])
     style_ax(ax2)
-    bx = np.array([0, 1, 2, 3])
-    tf_m = np.array([0.3939, 0.5543, 0.5656, 0.5812])
-    tf_s = np.array([0.0000, 0.0053, 0.0026, 0.0000])
-    ce_m = np.array([0.4460, 0.7764, 0.8109, 0.8465])
-    ce_s = np.array([0.0064, 0.0055, 0.0048, 0.0021])
+    bx_all = np.array([0, 1, 2, 3])
+    bx_sup = np.array([1, 2, 3])  # 直接微调仅在 10%/30%/100% 目标域监督下定义
+
+    tf_sup = np.array([0.5543, 0.5656, 0.5812])
+    ce_dir_g = np.array([0.7764, 0.8109, 0.8465])
+    ce_dir_g_s = np.array([0.0055, 0.0048, 0.0021])
+
+    ra_iso = d["rigor"]["exp3_budget_isolated_and_twostage_transfer"]["route_a_direct_budget_isolated"]
+    rb_ep4 = d["rigor"]["exp3_budget_isolated_and_twostage_transfer"]["route_b_twostage_fixed_ep4"]
+
+    ce_dir_iso = np.array([ra_iso[k]["summary"]["macro_f1"]["mean"] for k in ["10%", "30%", "100%"]])
+    ce_two_all = np.array([0.4460] + [rb_ep4[k]["summary"]["macro_f1"]["mean"] for k in ["10%", "30%", "100%"]])
 
     ax2.grid(True, color="#E6E4DD", linestyle="-", lw=0.7, zorder=0)
-    ax2.axhline(0.5812, color=C_BLUE, linestyle=":", lw=1.1, label="100% TF-IDF 上限 (0.5812)")
-    ax2.axhline(0.3309, color=C_GRAY, linestyle="--", lw=1.0, label="QNLI 多数类基线 (0.3309)")
+    ax2.axhline(0.5812, color=C_BLUE, linestyle=":", lw=1.05, label="100% TF-IDF 上限 (0.5812)")
 
-    ax2.fill_between(bx, ce_m - ce_s * 2.5, ce_m + ce_s * 2.5, color=C_ROSE, alpha=0.18, zorder=2)
-    ax2.plot(bx, ce_m, "-o", color=C_ROSE, lw=2.3, ms=6.5, mfc="white", mec=C_ROSE, mew=1.7,
-             label="MiniLM-CE 微调 (3种子均值±SD)", zorder=5)
-    ax2.plot(bx, tf_m, "--D", color=C_BLUE, lw=1.9, ms=5.8, mfc="white", mec=C_BLUE, mew=1.5,
-             label="TF-IDF + LR (3种子均值±SD)", zorder=4)
+    # 连续两阶段迁移路线（真正从 0% 源域模型 0.4460 出发继续微调）
+    ax2.plot(bx_all, ce_two_all, "-^", color=C_TEAL, lw=2.0, ms=5.8, mfc="white", mec=C_TEAL, mew=1.5,
+             label="路线B: 源域预微调→两阶段迁移", zorder=4)
+    # 路线A 直接微调（全池选4轮 & 各预算独立选轮，仅连接 10%->30%->100%）
+    ax2.fill_between(bx_sup, ce_dir_g - ce_dir_g_s * 2.0, ce_dir_g + ce_dir_g_s * 2.0, color=C_ROSE, alpha=0.16, zorder=2)
+    ax2.plot(bx_sup, ce_dir_g, "-o", color=C_ROSE, lw=2.2, ms=6.2, mfc="white", mec=C_ROSE, mew=1.6,
+             label="路线A1: 直接微调 (统一4轮)", zorder=6)
+    ax2.plot(bx_sup, ce_dir_iso, "--s", color=C_AMBER, lw=1.7, ms=5.2, mfc="white", mec=C_AMBER, mew=1.4,
+             label="路线A2: 直接微调 (独立预算选轮)", zorder=5)
+    # TF-IDF（0% 源域单独标点，10%->100% 目标域连线）
+    ax2.plot([0], [0.3939], "D", color=C_BLUE, ms=5.5, mfc="white", mec=C_BLUE, mew=1.4, zorder=4)
+    ax2.plot(bx_sup, tf_sup, "--D", color=C_BLUE, lw=1.8, ms=5.5, mfc="white", mec=C_BLUE, mew=1.4,
+             label="TF-IDF + LR (目标域训练)", zorder=4)
 
-    for i, (vm, vt) in enumerate(zip(ce_m, tf_m)):
-        ax2.text(bx[i], vm + 0.020, f"{vm:.4f}", ha="center", va="bottom",
-                 fontsize=8.3, fontweight="bold", color="#8E3B52")
-        dy = -0.025 if i == 0 else -0.032
-        ax2.text(bx[i], vt + dy, f"{vt:.4f}", ha="center", va="top", fontsize=8.1, color="#2C5278")
+    ax2.text(0.08, 0.4460, "0.4460", va="center", ha="left", fontsize=7.8, color="#2E6B5E", fontweight="bold")
+    ax2.text(0.08, 0.3939, "0.3939", va="top", ha="left", fontsize=7.6, color="#2C5278")
+    for idx_k, (xg, vg, vi, vt, v2) in enumerate(zip(bx_sup, ce_dir_g, ce_dir_iso, tf_sup, ce_two_all[1:])):
+        top_v = max(vg, v2)
+        lbl_top = f"B:{v2:.4f}\nA1:{vg:.4f}" if idx_k == 0 else f"A1:{vg:.4f}"
+        ax2.text(xg, top_v + 0.015, lbl_top, ha="center", va="bottom", fontsize=7.4, fontweight="bold", color="#8E3B52")
+        if idx_k == 0:
+            ax2.text(xg + 0.08, vi - 0.022, f"A2:{vi:.4f}", ha="left", va="top", fontsize=7.2, color="#9C6334")
+        else:
+            ax2.text(xg, vi - 0.018, f"A2:{vi:.4f}", ha="center", va="top", fontsize=7.2, color="#9C6334")
+        ax2.text(xg, vt - 0.020, f"{vt:.4f}", ha="center", va="top", fontsize=7.6, color="#2C5278")
 
-    ax2.annotate("仅 10% 标注 (2,000条)\n即超 100% TF-IDF +19.52 pp",
-                 xy=(1, 0.7764), xytext=(1.55, 0.655),
-                 arrowprops=dict(arrowstyle="->", color=C_ROSE, lw=1.15),
-                 fontsize=8.0, color="#8E3B52", ha="center")
-    ax2.set_xticks(bx)
-    ax2.set_xticklabels(["0%\n(零样本)", "10%\n(2,000)", "30%\n(6,000)", "100%\n(20,000)"], fontsize=8.5)
-    ax2.set_ylim(0.29, 0.92)
+    ax2.set_xticks(bx_all)
+    ax2.set_xticklabels(["0%\n(源域零样本)", "10%\n(2,000)", "30%\n(6,000)", "100%\n(20,000)"], fontsize=8.3)
+    ax2.set_ylim(0.32, 0.94)
     ax2.set_ylabel("QNLI 测试集 Macro-F1", fontsize=9.0)
-    ax2.legend(loc="lower right", frameon=True, facecolor="#FFFFFF", edgecolor="#E0DED8", fontsize=7.5)
-    ax2.set_title("(b) RQ3：目标域标注数据效率增长曲线", loc="left", fontsize=10.3, fontweight="bold", pad=8)
+    ax2.legend(loc="lower right", frameon=True, facecolor="#FFFFFF", edgecolor="#E0DED8", fontsize=7.0)
+    ax2.set_title("(b) RQ3：独立选轮数据效率与两阶段迁移对比", loc="left", fontsize=10.1, fontweight="bold", pad=8)
 
     # (c) 跨子集与跨预算增益青瓷热力矩阵（对标 BrickGPT 图2右）
     ax3 = fig.add_subplot(gs[2])
