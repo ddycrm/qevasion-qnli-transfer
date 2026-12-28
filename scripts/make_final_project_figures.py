@@ -556,8 +556,8 @@ def main() -> None:
         xu = np.arange(len(rev))
         covs = [r["coverage_pct"] for r in rev]
         accs = [r["kept_accuracy_pct"] for r in rev]
-        ax.plot(xu, covs, "s--", color=SLATE, lw=1.8, markersize=5.8, label="自动保留样本覆盖率")
-        ax.plot(xu, accs, "o-", color=NAVY, lw=2.1, markersize=6.2, label="保留部分分类正确率")
+        ax.plot(xu, covs, "s--", color=SLATE, lw=1.8, markersize=5.8, label="自动分类覆盖率")
+        ax.plot(xu, accs, "o-", color=NAVY, lw=2.1, markersize=6.2, label="保留样本分类正确率")
         for xi, cv, av in zip(xu, covs, accs):
             if cv >= av:
                 ax.text(xi, cv + 3.0, f"{cv:.1f}%", ha="center", va="bottom", fontsize=8.5, color=SLATE)
@@ -569,7 +569,7 @@ def main() -> None:
         ax.set_xticks(xu)
         ax.set_xticklabels([r["threshold_label"] for r in rev], fontsize=9.3)
         ax.set_ylim(-8, 112)
-        ax.set_xlabel("自动放行置信度阈值（低于阈值转交人工复核）")
+        ax.set_xlabel("预测置信度阈值（低于阈值转交人工复核）")
         ax.set_ylabel("百分比（%）")
         top_legend(ax, 2)
         save_fig(fig, fname)
