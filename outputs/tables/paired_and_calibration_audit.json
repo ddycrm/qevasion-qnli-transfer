@@ -1,0 +1,477 @@
+{
+  "qevasion_paired": {
+    "total": 308,
+    "both_correct": 105,
+    "only_minilm_correct": 81,
+    "only_tfidf_correct": 48,
+    "both_wrong": 74,
+    "net_gain": 33,
+    "minilm_acc": 0.6039,
+    "tfidf_acc": 0.4968,
+    "per_class": [
+      {
+        "class_id": 0,
+        "class_name": "明确回答 (Clear Reply)",
+        "n": 79,
+        "both_correct": 14,
+        "only_minilm_correct": 19,
+        "only_tfidf_correct": 9,
+        "both_wrong": 37,
+        "net_gain": 10
+      },
+      {
+        "class_id": 1,
+        "class_name": "模糊回答 (Ambivalent)",
+        "n": 206,
+        "both_correct": 81,
+        "only_minilm_correct": 55,
+        "only_tfidf_correct": 38,
+        "both_wrong": 32,
+        "net_gain": 17
+      },
+      {
+        "class_id": 2,
+        "class_name": "明确拒答 (Clear Non-Reply)",
+        "n": 23,
+        "both_correct": 10,
+        "only_minilm_correct": 7,
+        "only_tfidf_correct": 1,
+        "both_wrong": 5,
+        "net_gain": 6
+      }
+    ]
+  },
+  "qnli_paired": {
+    "total": 5000,
+    "both_correct": 2568,
+    "only_minilm_correct": 1653,
+    "only_tfidf_correct": 348,
+    "both_wrong": 431,
+    "net_gain": 1305,
+    "minilm_acc": 0.8442,
+    "tfidf_acc": 0.5832,
+    "per_class": [
+      {
+        "class_id": 0,
+        "class_name": "蕴含答案 (Entailment)",
+        "n": 2473,
+        "both_correct": 1185,
+        "only_minilm_correct": 1000,
+        "only_tfidf_correct": 99,
+        "both_wrong": 189,
+        "net_gain": 901
+      },
+      {
+        "class_id": 1,
+        "class_name": "未蕴含答案 (Not-Entailment)",
+        "n": 2527,
+        "both_correct": 1383,
+        "only_minilm_correct": 653,
+        "only_tfidf_correct": 249,
+        "both_wrong": 242,
+        "net_gain": 404
+      }
+    ],
+    "remaining_errors_total": 779,
+    "false_positive_not_to_ent": 491,
+    "false_negative_ent_to_not": 288
+  },
+  "qnli_by_question_word": [
+    {
+      "wh_type": "what",
+      "n": 2450,
+      "pos_n": 1199,
+      "neg_n": 1251,
+      "minilm_acc_pct": 83.43,
+      "tfidf_acc_pct": 57.88,
+      "false_positives": 258,
+      "false_negatives": 148,
+      "neg_fpr_pct": 20.62,
+      "pos_fnr_pct": 12.34
+    },
+    {
+      "wh_type": "which",
+      "n": 274,
+      "pos_n": 135,
+      "neg_n": 139,
+      "minilm_acc_pct": 84.67,
+      "tfidf_acc_pct": 58.76,
+      "false_positives": 29,
+      "false_negatives": 13,
+      "neg_fpr_pct": 20.86,
+      "pos_fnr_pct": 9.63
+    },
+    {
+      "wh_type": "how",
+      "n": 540,
+      "pos_n": 271,
+      "neg_n": 269,
+      "minilm_acc_pct": 86.48,
+      "tfidf_acc_pct": 62.22,
+      "false_positives": 47,
+      "false_negatives": 26,
+      "neg_fpr_pct": 17.47,
+      "pos_fnr_pct": 9.59
+    },
+    {
+      "wh_type": "when",
+      "n": 393,
+      "pos_n": 197,
+      "neg_n": 196,
+      "minilm_acc_pct": 88.55,
+      "tfidf_acc_pct": 58.02,
+      "false_positives": 28,
+      "false_negatives": 17,
+      "neg_fpr_pct": 14.29,
+      "pos_fnr_pct": 8.63
+    },
+    {
+      "wh_type": "where",
+      "n": 234,
+      "pos_n": 123,
+      "neg_n": 111,
+      "minilm_acc_pct": 79.06,
+      "tfidf_acc_pct": 54.7,
+      "false_positives": 27,
+      "false_negatives": 22,
+      "neg_fpr_pct": 24.32,
+      "pos_fnr_pct": 17.89
+    },
+    {
+      "wh_type": "who",
+      "n": 557,
+      "pos_n": 277,
+      "neg_n": 280,
+      "minilm_acc_pct": 86.54,
+      "tfidf_acc_pct": 59.61,
+      "false_positives": 50,
+      "false_negatives": 25,
+      "neg_fpr_pct": 17.86,
+      "pos_fnr_pct": 9.03
+    },
+    {
+      "wh_type": "其他",
+      "n": 552,
+      "pos_n": 271,
+      "neg_n": 281,
+      "minilm_acc_pct": 83.88,
+      "tfidf_acc_pct": 56.7,
+      "false_positives": 52,
+      "false_negatives": 37,
+      "neg_fpr_pct": 18.51,
+      "pos_fnr_pct": 13.65
+    }
+  ],
+  "qnli_by_lexical_overlap_full_sentence": [
+    {
+      "overlap_bin": "不足 25%",
+      "n": 1257,
+      "pos_n": 255,
+      "neg_n": 1002,
+      "minilm_acc_pct": 84.33,
+      "tfidf_acc_pct": 61.1,
+      "neg_false_positives": 93,
+      "neg_fpr_pct": 9.28
+    },
+    {
+      "overlap_bin": "25%–50%",
+      "n": 2013,
+      "pos_n": 807,
+      "neg_n": 1206,
+      "minilm_acc_pct": 81.57,
+      "tfidf_acc_pct": 59.81,
+      "neg_false_positives": 234,
+      "neg_fpr_pct": 19.4
+    },
+    {
+      "overlap_bin": "50%–75%",
+      "n": 1344,
+      "pos_n": 1040,
+      "neg_n": 304,
+      "minilm_acc_pct": 85.19,
+      "tfidf_acc_pct": 54.99,
+      "neg_false_positives": 152,
+      "neg_fpr_pct": 50.0
+    },
+    {
+      "overlap_bin": "75% 及以上",
+      "n": 386,
+      "pos_n": 371,
+      "neg_n": 15,
+      "minilm_acc_pct": 96.89,
+      "tfidf_acc_pct": 53.11,
+      "neg_false_positives": 12,
+      "neg_fpr_pct": 80.0
+    }
+  ],
+  "qevasion_calibration": {
+    "overall_mean_conf_pct": 65.82,
+    "overall_accuracy_pct": 60.39,
+    "calibration_bins": [
+      {
+        "bin": "<0.60",
+        "n": 117,
+        "errors": 54,
+        "accuracy_pct": 53.85,
+        "mean_conf_pct": 53.63
+      },
+      {
+        "bin": "0.60-0.70",
+        "n": 98,
+        "errors": 35,
+        "accuracy_pct": 64.29,
+        "mean_conf_pct": 64.37
+      },
+      {
+        "bin": "0.70-0.80",
+        "n": 39,
+        "errors": 15,
+        "accuracy_pct": 61.54,
+        "mean_conf_pct": 73.7
+      },
+      {
+        "bin": "0.80-0.90",
+        "n": 30,
+        "errors": 11,
+        "accuracy_pct": 63.33,
+        "mean_conf_pct": 84.72
+      },
+      {
+        "bin": "0.90-0.95",
+        "n": 13,
+        "errors": 4,
+        "accuracy_pct": 69.23,
+        "mean_conf_pct": 92.6
+      },
+      {
+        "bin": ">=0.95",
+        "n": 11,
+        "errors": 3,
+        "accuracy_pct": 72.73,
+        "mean_conf_pct": 97.28
+      }
+    ],
+    "selective_review": [
+      {
+        "threshold_label": "全部保留",
+        "threshold": 0.0,
+        "kept_n": 308,
+        "review_n": 0,
+        "coverage_pct": 100.0,
+        "kept_accuracy_pct": 60.39,
+        "kept_errors": 122,
+        "review_errors": 0,
+        "review_error_density_pct": 0.0
+      },
+      {
+        "threshold_label": ">=0.60",
+        "threshold": 0.6,
+        "kept_n": 191,
+        "review_n": 117,
+        "coverage_pct": 62.01,
+        "kept_accuracy_pct": 64.4,
+        "kept_errors": 68,
+        "review_errors": 54,
+        "review_error_density_pct": 46.15
+      },
+      {
+        "threshold_label": ">=0.70",
+        "threshold": 0.7,
+        "kept_n": 93,
+        "review_n": 215,
+        "coverage_pct": 30.19,
+        "kept_accuracy_pct": 64.52,
+        "kept_errors": 33,
+        "review_errors": 89,
+        "review_error_density_pct": 41.4
+      },
+      {
+        "threshold_label": ">=0.80",
+        "threshold": 0.8,
+        "kept_n": 54,
+        "review_n": 254,
+        "coverage_pct": 17.53,
+        "kept_accuracy_pct": 66.67,
+        "kept_errors": 18,
+        "review_errors": 104,
+        "review_error_density_pct": 40.94
+      },
+      {
+        "threshold_label": ">=0.90",
+        "threshold": 0.9,
+        "kept_n": 24,
+        "review_n": 284,
+        "coverage_pct": 7.79,
+        "kept_accuracy_pct": 70.83,
+        "kept_errors": 7,
+        "review_errors": 115,
+        "review_error_density_pct": 40.49
+      },
+      {
+        "threshold_label": ">=0.95",
+        "threshold": 0.95,
+        "kept_n": 11,
+        "review_n": 297,
+        "coverage_pct": 3.57,
+        "kept_accuracy_pct": 72.73,
+        "kept_errors": 3,
+        "review_errors": 119,
+        "review_error_density_pct": 40.07
+      }
+    ]
+  },
+  "qnli_calibration": {
+    "overall_mean_conf_pct": 91.52,
+    "overall_accuracy_pct": 84.42,
+    "calibration_bins": [
+      {
+        "bin": "<0.60",
+        "n": 228,
+        "errors": 105,
+        "accuracy_pct": 53.95,
+        "mean_conf_pct": 54.83
+      },
+      {
+        "bin": "0.60-0.70",
+        "n": 235,
+        "errors": 96,
+        "accuracy_pct": 59.15,
+        "mean_conf_pct": 65.17
+      },
+      {
+        "bin": "0.70-0.80",
+        "n": 295,
+        "errors": 109,
+        "accuracy_pct": 63.05,
+        "mean_conf_pct": 74.98
+      },
+      {
+        "bin": "0.80-0.90",
+        "n": 535,
+        "errors": 131,
+        "accuracy_pct": 75.51,
+        "mean_conf_pct": 85.7
+      },
+      {
+        "bin": "0.90-0.95",
+        "n": 569,
+        "errors": 98,
+        "accuracy_pct": 82.78,
+        "mean_conf_pct": 92.71
+      },
+      {
+        "bin": ">=0.95",
+        "n": 3138,
+        "errors": 240,
+        "accuracy_pct": 92.35,
+        "mean_conf_pct": 98.49
+      }
+    ],
+    "selective_review": [
+      {
+        "threshold_label": "全部保留",
+        "threshold": 0.0,
+        "kept_n": 5000,
+        "review_n": 0,
+        "coverage_pct": 100.0,
+        "kept_accuracy_pct": 84.42,
+        "kept_errors": 779,
+        "review_errors": 0,
+        "review_error_density_pct": 0.0
+      },
+      {
+        "threshold_label": ">=0.60",
+        "threshold": 0.6,
+        "kept_n": 4772,
+        "review_n": 228,
+        "coverage_pct": 95.44,
+        "kept_accuracy_pct": 85.88,
+        "kept_errors": 674,
+        "review_errors": 105,
+        "review_error_density_pct": 46.05
+      },
+      {
+        "threshold_label": ">=0.70",
+        "threshold": 0.7,
+        "kept_n": 4537,
+        "review_n": 463,
+        "coverage_pct": 90.74,
+        "kept_accuracy_pct": 87.26,
+        "kept_errors": 578,
+        "review_errors": 201,
+        "review_error_density_pct": 43.41
+      },
+      {
+        "threshold_label": ">=0.80",
+        "threshold": 0.8,
+        "kept_n": 4242,
+        "review_n": 758,
+        "coverage_pct": 84.84,
+        "kept_accuracy_pct": 88.94,
+        "kept_errors": 469,
+        "review_errors": 310,
+        "review_error_density_pct": 40.9
+      },
+      {
+        "threshold_label": ">=0.90",
+        "threshold": 0.9,
+        "kept_n": 3707,
+        "review_n": 1293,
+        "coverage_pct": 74.14,
+        "kept_accuracy_pct": 90.88,
+        "kept_errors": 338,
+        "review_errors": 441,
+        "review_error_density_pct": 34.11
+      },
+      {
+        "threshold_label": ">=0.95",
+        "threshold": 0.95,
+        "kept_n": 3138,
+        "review_n": 1862,
+        "coverage_pct": 62.76,
+        "kept_accuracy_pct": 92.35,
+        "kept_errors": 240,
+        "review_errors": 539,
+        "review_error_density_pct": 28.95
+      }
+    ]
+  },
+  "qnli_high_conf_cases": [
+    {
+      "sample_id": "qnli_test_3845",
+      "question": "How much did Edison offer Tesla to redesign a motor and generators?",
+      "sentence": "Tesla was offered the task of completely redesigning the Edison Company's direct current generators.",
+      "gold_id": 1,
+      "pred_id": 0,
+      "confidence": 0.9776,
+      "overlap": 0.25
+    },
+    {
+      "sample_id": "qnli_test_1594",
+      "question": "What year marked the lowest ratings for the drama Lost?",
+      "sentence": "That year, the sixth and final season of Lost became the drama's lowest-rated season since its debut in 2004.",
+      "gold_id": 1,
+      "pred_id": 0,
+      "confidence": 0.9909,
+      "overlap": 0.5556
+    },
+    {
+      "sample_id": "qnli_test_1051",
+      "question": "What nationality is the band Coldplay?",
+      "sentence": "On December 3, the league confirmed that the show would be headlined by the British rock group Coldplay.",
+      "gold_id": 0,
+      "pred_id": 1,
+      "confidence": 0.9591,
+      "overlap": 0.3333
+    },
+    {
+      "sample_id": "qnli_test_1251",
+      "question": "What is the name for a teacher of just one person?",
+      "sentence": "A teacher who teaches on an individual basis may be described as a tutor.",
+      "gold_id": 0,
+      "pred_id": 1,
+      "confidence": 0.969,
+      "overlap": 0.1818
+    }
+  ]
+}

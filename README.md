@@ -37,13 +37,14 @@ qevasion-qnli-transfer/
 │   ├── run_phase4_analysis.py                  # 阶段 4：长度/来源分组分析与误判样本提取
 │   ├── run_final_project_ext.py                # 期末扩展：QNLI 0%/10%/30%/100% 数据效率 + 子群体拆解
 │   ├── run_rigor_and_bonus.py                  # 严谨性补强与加分实验：截断消融 + 同规模同比例对照 + 独立预算选轮与两阶段迁移
+│   ├── run_paired_and_error_audit.py           # 逐样本配对转移审计、完整原句疑问词与词汇重叠分层、高置信误判与校准复核统计
 │   ├── make_report_figures.py                  # 基础实验分布与混淆矩阵绘图脚本
-│   ├── make_final_project_figures.py           # 期末论文 RQ1–RQ3 综合分析图表生成脚本
+│   ├── make_final_project_figures.py           # 期末论文单主题独立编号学术图表生成脚本（fig01, fig03–fig24）
 │   └── run_all.ps1                             # 一键复现流水线脚本
 ├── tests/
 │   └── test_adapter.py                         # 统一文本对格式化与评估指标单元测试
 ├── outputs/
-│   ├── figures/                                # 实验分析图表（300 DPI PNG）
+│   ├── figures/                                # 论文全部单主题高清图表（fig01–fig25，340 DPI PNG/JPG）
 │   ├── logs/                                   # 阶段运行日志
 │   ├── predictions/                            # 源域与目标域逐样本预测结果 CSV
 │   ├── tables/                                 # 全部定量指标、多种子统计与扩展实验结果 JSON/CSV
@@ -100,11 +101,12 @@ pip install -r requirements.txt
 # 2. 运行原任务四阶段基础流水线
 powershell -ExecutionPolicy Bypass -File scripts\run_all.ps1
 
-# 3. 运行期末扩展与严谨性加分实验
+# 3. 运行期末扩展、严谨性对照与逐样本配对/校准审计
 python scripts\run_final_project_ext.py
 python scripts\run_rigor_and_bonus.py
+python scripts\run_paired_and_error_audit.py
 
-# 4. 生成论文全部对比图表
+# 4. 生成论文全部单主题对比图表（fig01, fig03–fig24）
 python scripts\make_final_project_figures.py
 
 # 5. 运行单元测试
