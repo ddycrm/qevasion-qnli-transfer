@@ -163,7 +163,7 @@ def main() -> None:
         ax.errorbar(mv, yi, xerr=sv, fmt="o", color=col, markersize=7.5, lw=1.8, capsize=4.5)
         ax.text(0.552, yi, f"{mv:.4f} ± {sv:.4f}", va="center", fontsize=10.0)
     ax.set_yticks(y4)
-    ax.set_yticklabels(["普通随机分层五折（同场采访跨折）", "按采访 URL 分组五折（同场严格隔离）"], fontsize=9.8)
+    ax.set_yticklabels(["普通随机分层五折（同场采访跨折）", "按采访来源分组五折（同场严格隔离）"], fontsize=9.8)
     ax.set_xlim(0.455, 0.590)
     ax.set_xticks([0.46, 0.48, 0.50, 0.52, 0.54])
     ax.set_ylim(-0.5, 1.5)
@@ -175,8 +175,8 @@ def main() -> None:
     # 图 5 & 图 6：源域与目标域内部验证集选轮轨迹（拆为两张清晰单图）
     # -------------------------------------------------------------------------
     for fname, curve, col, ylabel_str in [
-        ("fig05_source_val_curve.png", d["val_ms"]["val_curve"], NAVY, "源域 URL 分组验证集 Macro-F1"),
-        ("fig06_target_val_curve.png", d["ext"]["qnli_val_curve"], TEAL, "QNLI 全池内部验证集 Macro-F1"),
+        ("fig05_source_val_curve.png", d["val_ms"]["val_curve"], NAVY, "源域按采访分组验证集 Macro-F1"),
+        ("fig06_target_val_curve.png", d["ext"]["qnli_val_curve"], TEAL, "QNLI 全量训练数据内部验证集 Macro-F1"),
     ]:
         fig, ax = new_ax(7.2, 2.75, "y", keep_left=True)
         eps = [r["epoch"] for r in curve]
@@ -226,15 +226,15 @@ def main() -> None:
     fig, ax = new_ax(7.6, 4.1, "x")
     tr_ab = d["rigor"]["exp1_truncation_ablation"]["variants"]
     items8 = [
-        ("微调 MiniLM-CE（512 直接前截断）", tr_ab["512_head_only"]["summary"]["macro_f1"]["mean"], tr_ab["512_head_only"]["summary"]["macro_f1"]["std"], NAVY, "o", True),
-        ("微调 MiniLM-CE（512 头尾保留）", tr_ab["512_head_tail"]["summary"]["macro_f1"]["mean"], tr_ab["512_head_tail"]["summary"]["macro_f1"]["std"], TEAL, "o", True),
-        ("微调 MiniLM-CE（256 直接前截断）", tr_ab["256_head_only"]["summary"]["macro_f1"]["mean"], tr_ab["256_head_only"]["summary"]["macro_f1"]["std"], SLATE, "o", True),
+        ("微调 MiniLM 交叉编码器（512 词元前截断）", tr_ab["512_head_only"]["summary"]["macro_f1"]["mean"], tr_ab["512_head_only"]["summary"]["macro_f1"]["std"], NAVY, "o", True),
+        ("微调 MiniLM 交叉编码器（512 词元头尾保留）", tr_ab["512_head_tail"]["summary"]["macro_f1"]["mean"], tr_ab["512_head_tail"]["summary"]["macro_f1"]["std"], TEAL, "o", True),
+        ("微调 MiniLM 交叉编码器（256 词元前截断）", tr_ab["256_head_only"]["summary"]["macro_f1"]["mean"], tr_ab["256_head_only"]["summary"]["macro_f1"]["std"], SLATE, "o", True),
         ("文献基线：RoBERTa-base [1]", 0.5300, 0.0, AMBER, "D", False),
         ("文献基线：XLNet-base [1]", 0.5180, 0.0, AMBER, "D", False),
         ("文献基线：DeBERTa-base [1]", 0.4410, 0.0, AMBER, "D", False),
-        ("TF-IDF + LR（1–2 gram + 类别均衡）", 0.4310, 0.0, NAVY, "s", True),
-        ("冻结 MiniLM（256 词片）+ LR", 0.4033, 0.0, SLATE, "s", True),
-        ("TF-IDF + LR（1–2 gram，无加权）", 0.3726, 0.0, MIST, "s", True),
+        ("TF-IDF + 逻辑回归（1–2 元词组 + 类别均衡）", 0.4310, 0.0, NAVY, "s", True),
+        ("冻结 MiniLM（256 词元）+ 逻辑回归", 0.4033, 0.0, SLATE, "s", True),
+        ("TF-IDF + 逻辑回归（1–2 元词组，无加权）", 0.3726, 0.0, MIST, "s", True),
         ("多数类基线（全预测模糊回答）", 0.2672, 0.0, MIST, "s", True),
     ]
     ax.axhline(2.5, color="#D5DCE0", ls="--", lw=0.9)
@@ -287,12 +287,12 @@ def main() -> None:
     # -------------------------------------------------------------------------
     fig, ax = new_ax(7.4, 3.0, "x")
     sgs = d["ext"]["qevasion_subgroups_test"]
-    sg_lbls = ["单一问题 (sQA=1, n=105)", "复合多子问题 (sQA≥2, n=203)", "常规开放提问 (n=238)", "确认/追问型提问 (n=70)"]
+    sg_lbls = ["单一问题（105 条）", "复合多子问题（203 条）", "常规开放提问（238 条）", "确认/追问型提问（70 条）"]
     u11 = [r["tfidf_macro_f1"] for r in sgs]
     v11 = [r["ce_macro_f1"] for r in sgs]
     y11 = np.arange(4)
-    ax.barh(y11 - 0.17, u11, height=0.30, color=MIST, label="TF-IDF + LR")
-    ax.barh(y11 + 0.17, v11, height=0.30, color=NAVY, label="微调 MiniLM-CE")
+    ax.barh(y11 - 0.17, u11, height=0.30, color=MIST, label="TF-IDF + 逻辑回归")
+    ax.barh(y11 + 0.17, v11, height=0.30, color=NAVY, label="微调 MiniLM 交叉编码器")
     for yi, uv, vv in zip(y11, u11, v11):
         ax.text(uv + 0.01, yi - 0.17, f"{uv:.4f}", va="center", fontsize=9.2)
         ax.text(vv + 0.01, yi + 0.17, f"{vv:.4f}", va="center", fontsize=9.2, fontweight="bold")
@@ -313,15 +313,15 @@ def main() -> None:
     u12 = [r["tfidf_oof_macro_f1"] for r in prs]
     v12 = [r["minilm_oof_macro_f1"] for r in prs]
     y12 = np.arange(4)
-    ax.barh(y12 - 0.17, u12, height=0.30, color=MIST, label="TF-IDF + LR（折外）")
-    ax.barh(y12 + 0.17, v12, height=0.30, color=TEAL, label="冻结 MiniLM 分块表示（折外）")
+    ax.barh(y12 - 0.17, u12, height=0.30, color=MIST, label="TF-IDF + 逻辑回归")
+    ax.barh(y12 + 0.17, v12, height=0.30, color=TEAL, label="冻结 MiniLM 分块表示")
     for yi, uv, vv in zip(y12, u12, v12):
         ax.text(uv + 0.008, yi - 0.17, f"{uv:.4f}", va="center", fontsize=9.2)
         ax.text(vv + 0.008, yi + 0.17, f"{vv:.4f}", va="center", fontsize=9.2, fontweight="bold")
     ax.set_yticks(y12)
     ax.set_yticklabels(pr_lbls, fontsize=9.6)
     ax.set_xlim(0, 0.62)
-    ax.set_xlabel("按采访 URL 分组五折折外 Macro-F1")
+    ax.set_xlabel("按采访来源分组五折交叉验证 Macro-F1")
     ax.invert_yaxis()
     top_legend(ax, 2)
     save_fig(fig, "fig12_subgroup_presidents_oof.png")
@@ -341,8 +341,8 @@ def main() -> None:
     u13 = [tf_e["0%_zeroshot_full"]["summary"]["macro_f1"]["mean"], ctrl["tfidf"]["summary"]["macro_f1"]["mean"], tf_e["0%_zeroshot_no_amb"]["summary"]["macro_f1"]["mean"]]
     v13 = [ce_e["0%_zeroshot_full"]["summary"]["macro_f1"]["mean"], ctrl["minilm_ce"]["summary"]["macro_f1"]["mean"], ce_e["0%_zeroshot_no_amb"]["summary"]["macro_f1"]["mean"]]
     y13 = np.arange(3)
-    ax.barh(y13 - 0.17, u13, height=0.30, color=MIST, label="TF-IDF + LR")
-    ax.barh(y13 + 0.17, v13, height=0.30, color=NAVY, label="微调 MiniLM-CE（3种子均值）")
+    ax.barh(y13 - 0.17, u13, height=0.30, color=MIST, label="TF-IDF + 逻辑回归")
+    ax.barh(y13 + 0.17, v13, height=0.30, color=NAVY, label="微调 MiniLM 交叉编码器（3 次种子均值）")
     for yi, uv, vv in zip(y13, u13, v13):
         ax.text(uv + 0.008, yi - 0.17, f"{uv:.4f}", va="center", fontsize=9.2)
         ax.text(vv + 0.008, yi + 0.17, f"{vv:.4f}", va="center", fontsize=9.2, fontweight="bold")
@@ -371,7 +371,7 @@ def main() -> None:
     ax.set_yticklabels(["随机种子 42", "随机种子 43", "随机种子 44"], fontsize=9.8)
     ax.set_xlim(30, 59.5)
     ax.set_ylim(-0.5, 2.5)
-    ax.set_xlabel("MiniLM-CE 在 QNLI 上的零样本 Macro-F1（%）")
+    ax.set_xlabel("微调 MiniLM 交叉编码器在 QNLI 上的零样本 Macro-F1（%）")
     ax.invert_yaxis()
     top_legend(ax, 2)
     save_fig(fig, "fig14_rq2_paired_seeds.png")
@@ -385,14 +385,14 @@ def main() -> None:
     tf15 = [tf_e[k]["summary"]["macro_f1"]["mean"] for k in ["10%", "30%", "100%"]]
     a1_15 = [ce_e[k]["summary"]["macro_f1"]["mean"] for k in ["10%", "30%", "100%"]]
     a2_15 = [ra_iso[k]["summary"]["macro_f1"]["mean"] for k in ["10%", "30%", "100%"]]
-    ax.plot(xs15, a1_15, "--o", color=SLATE, lw=1.6, markersize=5.8, markerfacecolor="white", label="MiniLM 直接微调（A1：全池统一 4 轮）")
-    ax.plot(xs15, a2_15, "-o", color=NAVY, lw=2.2, markersize=6.5, label="MiniLM 直接微调（A2：预算内独立选轮）")
-    ax.plot(xs15, tf15, "-s", color=TEAL, lw=1.9, markersize=6.0, label="TF-IDF + LR（目标域直接训练）")
+    ax.plot(xs15, a1_15, "--o", color=SLATE, lw=1.6, markersize=5.8, markerfacecolor="white", label="MiniLM 直接微调（全量统一 4 轮）")
+    ax.plot(xs15, a2_15, "-o", color=NAVY, lw=2.2, markersize=6.5, label="MiniLM 直接微调（预算内独立选轮）")
+    ax.plot(xs15, tf15, "-s", color=TEAL, lw=1.9, markersize=6.0, label="TF-IDF + 逻辑回归（目标域直接训练）")
     for xv, v_a1, v_a2, v_tf in zip(xs15, a1_15, a2_15, tf15):
-        ax.text(xv, v_a1 + 0.016, f"A1: {v_a1:.4f}", ha="center", va="bottom", fontsize=8.9, color=SLATE)
-        ax.text(xv, v_a2 - 0.020, f"A2: {v_a2:.4f}", ha="center", va="top", fontsize=9.1, color=NAVY, fontweight="bold")
+        ax.text(xv, v_a1 + 0.016, f"统一4轮: {v_a1:.4f}", ha="center", va="bottom", fontsize=8.8, color=SLATE)
+        ax.text(xv, v_a2 - 0.020, f"独立选轮: {v_a2:.4f}", ha="center", va="top", fontsize=9.0, color=NAVY, fontweight="bold")
         ax.text(xv, v_tf + 0.016, f"{v_tf:.4f}", ha="center", va="bottom", fontsize=9.1, color=TEAL)
-    ax.set_xlim(0.5, 21.8)
+    ax.set_xlim(-1.2, 22.4)
     ax.set_xticks([2, 6, 20])
     ax.set_xticklabels(["2,000 条 (10%)", "6,000 条 (30%)", "20,000 条 (100%)"])
     ax.set_ylim(0.50, 0.91)
@@ -412,8 +412,8 @@ def main() -> None:
     d_iso = [round(100 * (rb_iso[k]["summary"]["macro_f1"]["mean"] - ra_iso[k]["summary"]["macro_f1"]["mean"]), 2) for k in keys]
     y16 = np.arange(3)
     ax.axvline(0, color="#333333", lw=1.0)
-    ax.barh(y16 - 0.17, d_fixed, height=0.30, color=TEAL, label="固定 4 轮对照（B1 − A1）")
-    ax.barh(y16 + 0.17, d_iso, height=0.30, color=ROSE, label="预算内独立选轮（B2 − A2）")
+    ax.barh(y16 - 0.17, d_fixed, height=0.30, color=TEAL, label="固定训练 4 轮（两阶段减直接微调）")
+    ax.barh(y16 + 0.17, d_iso, height=0.30, color=ROSE, label="预算内独立选轮（两阶段减直接微调）")
     for yi, vf, vi in zip(y16, d_fixed, d_iso):
         ax.text(vf + (0.07 if vf >= 0 else -0.07), yi - 0.17, f"{vf:+.2f}", ha="left" if vf >= 0 else "right", va="center", fontsize=9.3, fontweight="bold")
         ax.text(vi + (0.07 if vi >= 0 else -0.07), yi + 0.17, f"{vi:+.2f}", ha="left" if vi >= 0 else "right", va="center", fontsize=9.3)
@@ -431,11 +431,11 @@ def main() -> None:
     fig, ax = new_ax(7.6, 3.15, "x")
     err_df = d["errors"].set_index("sample_id")
     case_order = [
-        ("test_1", "案例 1: test_1（真: 模糊 → 测: 明确）"),
-        ("test_32", "案例 2: test_32（真: 拒答 → 测: 明确）"),
-        ("test_43", "案例 3: test_43（真: 模糊 → 测: 拒答）"),
-        ("test_39", "案例 4: test_39（真: 模糊 → 测: 明确）"),
-        ("test_36", "案例 5: test_36（真: 明确 → 测: 模糊）"),
+        ("test_1", "案例 1（真: 模糊回答 → 测: 明确回答）"),
+        ("test_32", "案例 2（真: 明确拒答 → 测: 明确回答）"),
+        ("test_43", "案例 3（真: 模糊回答 → 测: 明确拒答）"),
+        ("test_39", "案例 4（真: 模糊回答 → 测: 明确回答）"),
+        ("test_36", "案例 5（真: 明确回答 → 测: 模糊回答）"),
     ]
     left_acc = np.zeros(5)
     for col_key, cname, col in [
@@ -453,7 +453,7 @@ def main() -> None:
     ax.set_yticks(range(5))
     ax.set_yticklabels([lb for _, lb in case_order], fontsize=9.4)
     ax.set_xlim(0, 100)
-    ax.set_xlabel("微调 MiniLM-CE 输出类别概率（%）")
+    ax.set_xlabel("微调 MiniLM 交叉编码器输出类别概率（%）")
     ax.invert_yaxis()
     top_legend(ax, 3)
     save_fig(fig, "fig21_qevasion_error_probs.png")
@@ -467,7 +467,7 @@ def main() -> None:
     ]:
         fig, ax = new_ax(7.3, 2.55, "x")
         cnts = [p_obj["both_correct"], p_obj["only_minilm_correct"], p_obj["only_tfidf_correct"], p_obj["both_wrong"]]
-        lbls_p = ["两模型均判对", "仅 MiniLM-CE 判对", "仅 TF-IDF + LR 判对", "两模型均判错"]
+        lbls_p = ["两模型均判对", "仅微调 MiniLM 判对", "仅 TF-IDF 判对", "两模型均判错"]
         cols_p = [NAVY, TEAL, ROSE, LIGHT_GRAY]
         ax.barh(range(4), cnts, height=0.54, color=cols_p)
         tot = p_obj["total"]
@@ -489,8 +489,8 @@ def main() -> None:
     u20 = [r["tfidf_acc_pct"] for r in wh_rows]
     v20 = [r["minilm_acc_pct"] for r in wh_rows]
     y20 = np.arange(len(wh_rows))
-    ax.barh(y20 - 0.17, u20, height=0.30, color=MIST, label="TF-IDF + LR 正确率")
-    ax.barh(y20 + 0.17, v20, height=0.30, color=NAVY, label="MiniLM-CE 正确率")
+    ax.barh(y20 - 0.17, u20, height=0.30, color=MIST, label="TF-IDF + 逻辑回归正确率")
+    ax.barh(y20 + 0.17, v20, height=0.30, color=NAVY, label="微调 MiniLM 正确率")
     for yi, uv, vv in zip(y20, u20, v20):
         ax.text(uv + 0.8, yi - 0.17, f"{uv:.1f}%", va="center", fontsize=8.9)
         ax.text(vv + 0.8, yi + 0.17, f"{vv:.1f}%", va="center", fontsize=8.9, fontweight="bold")
